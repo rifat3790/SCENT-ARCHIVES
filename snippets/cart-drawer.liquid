@@ -68,10 +68,16 @@
               {% endfor %}
             </div>
           {%- else -%}
+            {%- liquid
+              assign sa_shop_url = '/pages/shop'
+              if pages['shop'] != blank
+                assign sa_shop_url = pages['shop'].url
+              endif
+            -%}
             <div class="m-cart-drawer__empty sa-cart-empty">
               <p class="sa-cart-empty__script">The archive awaits</p>
               <p class="sa-cart-empty__text">{{ 'cart.general.empty' | t }}</p>
-              <a href="{{ routes.all_products_collection_url }}" class="m-button m-button--primary sa-cart-empty__btn">Explore the archive</a>
+              <a href="{{ sa_shop_url }}" class="m-button m-button--primary sa-cart-empty__btn">Explore the archive</a>
             </div>
           {%- endif -%}
         </form>

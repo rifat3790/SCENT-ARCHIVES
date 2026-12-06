@@ -281,8 +281,9 @@ Eases: `--sa-ease-out: cubic-bezier(.22,1,.36,1)`, `--sa-ease-inout: cubic-bezie
   - plum overlay, expo slide 0.65s, items stagger in
   - Arimo uppercase type, 96px framed thumbnails, square quantity box
   - plum checkout button with a sand wipe on hover
-  - empty state: script "The archive awaits" + "Explore the archive" button
-- **Cart page:** `sections/cart-template.liquid` wrapped in `.sa-cart-page` (same skin).
+  - empty state: script "The archive awaits" + "Explore the archive" button (links to Shop page `/pages/shop`)
+  - single 96px (80px mobile) gold-framed thumbnail (`:not(.m-image)`) and spaced `REMOVE` underline (`bottom: 0`)
+- **Cart page:** `sections/cart-template.liquid` wrapped in `.sa-cart-page` (matching skin and empty-state button to `/pages/shop`).
 - **Cookie bar** (`snippets/cookie-banner.liquid` + `assets/sa-cookie.css`):
   - plum card with grain and a thin inner frame
   - script title (*Cookie bar script title*, default "A note on cookies") and a hoof mark

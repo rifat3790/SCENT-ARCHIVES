@@ -62,6 +62,7 @@
         "buy_buttons",
         "addons"
       ],
+      "disabled": true,
       "settings": {
         "container": "container",
         "layout": "layout-6",
