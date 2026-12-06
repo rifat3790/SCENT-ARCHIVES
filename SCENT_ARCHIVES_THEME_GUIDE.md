@@ -143,10 +143,10 @@ A white overlay with a spinner and optional logo fades out 300 ms after DOMConte
 | `sa-hero` | Home hero | WebGL "mist" image shader + split script title + scroll cue |
 | `sa-story-split` | Home "Existed as an archive", About "Created in Abu Dhabi" | line reveal, image clip-reveal + parallax |
 | `sa-product-feature` | Home plum "Archive 01 / My Muse" | bottle float/parallax, 3D tilt, notes stagger, magnetic CTA |
-| `sa-muse-seal` | Home "The archive begins…" seal + deer | seal rotate-in, SVG dotted-trail draw (stroke-dashoffset scrub) |
-| `sa-page-hero` | Shop / About / Contact banners | image scale-down reveal, title split |
-| `sa-featured-product` | Shop single product card | card entrance, image hover zoom, cursor "View" |
-| `sa-marquee` | Shop/Product strip | infinite GSAP marquee, speeds up on scroll velocity |
+| `sa-archive-begins` | Home "The archive begins…" seal + gazelle | seal draw, optional curved bottom-left walk-in with articulated legs, timer slider & hoofprint canvas |
+| `sa-page-hero` | Shop / About / Contact banners | curtain backdrop reveal, script sweep, SplitText lines, scroll/mouse parallax |
+| `sa-shop-entries` | Shop featured entries grid | bottle clip reveal, SplitText lines, count up, Minimog AJAX Add-to-Bag -> cart drawer |
+| `sa-marquee` | Shop / Product strip | continuous CSS + WAAPI marquee with hover deceleration and optional scroll boost |
 | `sa-philosophy` | About plum band | word-by-word opacity scrub |
 | `sa-contact` | Contact form over sea image | form card rise, input focus underline |
 | `sa-footer` | Every page | giant wordmark rises/scales on scroll, links hover |
@@ -411,3 +411,13 @@ Homepage is now: sa-hero → sa-story-split → sa-product-feature (the user rem
 ### 2026-12-06 — Bickham Script Pro installed
 - `sa_script_font_url` = the Bickham Script Pro .otf on the Shopify Files CDN. It is set in settings_data and is also the schema default. `sa-head` now emits `format()` plus a typed preload. All `--sa-font-script` text (hero, story, footer wordmark…) uses it; Pinyon is only a fallback.
 - With Bickham the footer fit is about scaleX 0.96 and the clip about 249px at 1920 (Figma 240). Sink defaults changed to 1% (desktop and mobile), because Bickham's small x-height would vanish at 10%.
+
+### 2026-12-06 — Shop page (`templates/page.shop.json`) + `SA · Page hero` + `SA · Shop entries` + `SA · Marquee`
+- **`templates/page.shop.json`:** renders `sa-page-hero` → `sa-shop-entries` → `sa-marquee`. `sections/sa-header.liquid` (`transparent_templates`, default `page.shop`) and `assets/sa-header.js` (`sa-hero, sa-page-hero` listener + `ev.cart.item_count` live sync) now treat Shop as a transparent-overlay hero template. `assets/sa-base.css` zeroes Minimog `.template-page #MainContent` bottom padding when SA sections are present so sections sit flush above `SA · Footer`.
+- **`sections/sa-page-hero.liquid`** (+ `sa-page-hero.css/js`): Figma 1920/390 dark editorial banner with separate desktop/mobile focal images, centered desktop stack (`The collection` 80px / `SHOP THE ARCHIVE` 72px / uppercase body 18px), left-aligned mobile stack + bottom-left ruled eyebrow (`Collection №1 · Abu Dhabi, UAE`), curtain reveal, script sweep, SplitText lines, optional depth parallax, and `sa:hero-intro` dispatch.
+- **`sections/sa-shop-entries.liquid`** (+ `sa-shop-entries.css/js`): `ALL ENTRIES (01)` bar with divider, product-picker entry blocks with optional `show_image_border` (default `false`), tight `-10u` desktop / `-6px` mobile script→title spacing (`Archive 01` → `MY MUSE`), notes (`Warm · Creamy · Woody`), description, price, `ADD TO BAG` + `VIEW FRAGRANCE`, full `sa-motion.js` reveals (`data-sa-lines`, `data-sa-fade`, `data-sa-line`, `data-sa-reveal`, `data-sa-count`), and Minimog `/cart/add.js` AJAX drawer integration.
+- **`sections/sa-marquee.liquid`** (+ `sa-marquee.css/js`): endless `112u` beige ribbon alternating uppercase copy with miniature `64×32` oval emblem crests, automatic clone measurement for ultrawide screens, hover slow-down, and optional WAAPI scroll velocity boost.
+
+### 2026-12-07 — `SA · Archive begins` articulated gazelle walk-in, timer & toggle
+- **`snippets/sa-gazelle.liquid` + `sections/sa-archive-begins.liquid` + `assets/sa-archive-begins.{css,js}`:** added Theme Editor settings under **Gazelle**: `gazelle_walk` (`Walk-in entrance animation`, default `true` — turning off restores exact original in-place trail stagger + resting hop) and `gazelle_walk_duration` (`Walk-in timer`, `0.8s–8.0s`, step `0.2s`, default `2.6s`).
+- Split `#sa-gz-shape-{{ g_uid }}` into overlapping shoulder/hip/neck SVG `clipPath` limbs (`.sa-gz__rig`: 4 legs + 2-beat head balance) driven via GSAP `svgOrigin` along an arc-length spline clear of text/CTA (`lowDipY`), stamping dissolving cloven footprints on `.sa-arc__walk-cv` before revealing the 48 permanent `.sa-gz__print` paths and handoff back to `.sa-gz__pose`.

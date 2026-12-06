@@ -233,3 +233,9 @@ html.sa-has-cursor summary { cursor: none; }
   z-index: 2147482999;
   pointer-events: none;
 }
+
+/* Custom SA pages control their own bottom spacing flush against SA · Footer */
+.template-page #MainContent:has([data-sa-section]),
+body.template-page.shop #MainContent {
+  padding-bottom: 0;
+}

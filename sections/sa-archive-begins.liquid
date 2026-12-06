@@ -66,6 +66,8 @@
   data-sa-section
   data-sa-trail="{{ s.text_color }}"
   data-loop="{{ s.trail_loop }}"
+  data-walk="{{ s.gazelle_walk }}"
+  data-walk-duration="{{ s.gazelle_walk_duration }}"
 >
   {%- if s.texture != blank or s.texture_mobile != blank -%}
     <div class="sa-texture" aria-hidden="true"></div>
@@ -120,7 +122,7 @@
           {%- if s.gazelle_image != blank -%}
             {{ s.gazelle_image | image_url: width: 800 | image_tag: loading: 'lazy', class: 'sa-arc__gz-img', alt: s.gazelle_image.alt, widths: '300, 400, 600, 800', sizes: '(min-width: 1024px) 14vw, 160px' }}
           {%- else -%}
-            {% render 'sa-gazelle', class: 'sa-arc__gz-svg' %}
+            {% render 'sa-gazelle', class: 'sa-arc__gz-svg', uid: section.id %}
           {%- endif -%}
         </div>
       </div>
@@ -178,6 +180,8 @@
     { "type": "checkbox", "id": "show_gazelle", "label": "Show gazelle with footsteps", "default": true },
     { "type": "image_picker", "id": "gazelle_image", "label": "Custom gazelle image (optional)", "info": "Empty = built-in animated gazelle." },
     { "type": "color", "id": "gazelle_color", "label": "Gazelle color", "default": "#30172C" },
+    { "type": "checkbox", "id": "gazelle_walk", "label": "Walk-in entrance animation", "default": true, "info": "Off = original entrance animation in place." },
+    { "type": "range", "id": "gazelle_walk_duration", "label": "Walk-in timer (seconds)", "min": 0.8, "max": 8.0, "step": 0.2, "unit": "s", "default": 2.6, "info": "Adjust how fast the gazelle walks into position." },
     { "type": "checkbox", "id": "trail_loop", "label": "Footsteps walking loop", "default": true },
     {
       "type": "select", "id": "gazelle_position", "label": "Position (desktop)", "default": "right",

@@ -1,0 +1,241 @@
+/* ==========================================================================
+   SA · Page hero (Shop / About / Contact)
+   Desktop scales from Figma 1920px (--u). Mobile (<=767px) scales from 390px (--mu).
+   ========================================================================== */
+.sa-ph {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--ph-bg);
+  color: var(--ph-text);
+  isolation: isolate;
+}
+@supports (container-type: inline-size) {
+  .sa-ph { container-type: inline-size; }
+}
+.sa-ph__stage { position: relative; }
+.sa-ph--boxed .sa-ph__stage { max-width: var(--sa-max); margin-inline: auto; }
+
+/* ---------------------------------------------------------------- media */
+.sa-ph__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  clip-path: inset(var(--cy, 0%) var(--cx, 0%));
+  will-change: clip-path, opacity;
+}
+.sa-ph__media-par {
+  position: absolute;
+  inset: -9% 0;
+  will-change: transform;
+}
+.sa-ph__media-scale {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.sa-ph__media-scale picture,
+.sa-ph__img,
+.sa-ph__placeholder {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sa-ph__img { object-fit: cover; }
+.sa-ph__placeholder { background: #3b2a1e; }
+.sa-ph__placeholder-svg { width: 100%; height: 100%; fill: rgba(229, 227, 215, .18); }
+
+.sa-ph__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--ph-overlay);
+  opacity: var(--ph-overlay-o);
+  pointer-events: none;
+}
+.sa-ph__grain {
+  position: absolute;
+  inset: 0;
+  opacity: min(1, calc(var(--ph-grain-o) * 6));
+  pointer-events: none;
+  background: url("sa-grain.webp") 0 0 / 300px 300px repeat;
+}
+
+/* ---------------------------------------------------------------- layout */
+.sa-ph__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--sa-max);
+  margin-inline: auto;
+  padding:
+    max(calc(var(--sa-header-height, 106px) + 28px), calc(var(--ph-pt) * var(--u)))
+    calc(var(--ph-px) * var(--u))
+    max(72px, calc(var(--ph-pb) * var(--u)));
+  box-sizing: border-box;
+}
+.sa-ph__content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  will-change: transform, opacity;
+}
+.sa-ph--align-left .sa-ph__content {
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* ---------------------------------------------------------------- typography */
+.sa-ph__script {
+  margin: 0;
+  padding: 0;
+  font-family: var(--sa-font-script);
+  font-weight: 400;
+  font-style: normal;
+  font-size: max(44px, calc(var(--ph-script) * var(--u)));
+  line-height: .9;
+  color: inherit;
+  white-space: nowrap;
+}
+.sa-ph__script-inner {
+  --p: 130%;
+  display: inline-block;
+  padding: .3em .18em .22em;
+  margin: -.3em -.18em -.22em;
+  -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--p) - 30%), transparent var(--p));
+  mask-image: linear-gradient(100deg, #000 calc(var(--p) - 30%), transparent var(--p));
+}
+.sa-ph__script-inner.is-written,
+.sa-ph.is-static .sa-ph__script-inner {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.sa-ph__title {
+  margin: calc(var(--ph-g1) * var(--u)) 0 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  font-family: var(--sa-font-sans);
+  font-weight: 400;
+  font-style: normal;
+  font-size: max(38px, calc(var(--ph-title) * var(--u)));
+  line-height: var(--ph-title-lh);
+  letter-spacing: var(--ph-title-ls);
+  text-transform: uppercase;
+  color: inherit;
+}
+/* Give SplitText mask headroom for uppercase diacritics/ascenders */
+.sa-ph__title > div { padding-block: .08em; margin-block: -.08em; }
+
+.sa-ph__body {
+  margin: calc(var(--ph-g2) * var(--u)) 0 0;
+  width: var(--ph-body-mw);
+  max-width: 100%;
+  font-family: var(--sa-font-sans);
+  font-weight: 400;
+  font-style: normal;
+  font-size: max(13px, calc(var(--ph-body) * var(--u)));
+  line-height: var(--ph-body-lh);
+  letter-spacing: var(--ph-body-ls);
+  text-transform: uppercase;
+  color: inherit;
+}
+.sa-ph__body > div { padding-block: .06em; margin-block: -.06em; }
+
+.sa-ph__eyebrow {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  color: var(--ph-eyebrow);
+  max-width: 100%;
+}
+.sa-ph--eye-always .sa-ph__eyebrow { display: inline-flex; }
+.sa-ph__eyebrow-rule {
+  flex: none;
+  width: calc(var(--ph-eye-rule) * 1px);
+  height: 1px;
+  background: var(--ph-eyebrow);
+  transform-origin: left center;
+}
+.sa-ph__eyebrow-text {
+  font-family: var(--sa-font-sans);
+  font-weight: 400;
+  font-style: normal;
+  font-size: calc(var(--ph-eye-size) * 1px);
+  line-height: var(--ph-eye-lh);
+  letter-spacing: var(--ph-eye-ls);
+  text-transform: uppercase;
+  white-space: pre;
+}
+
+/* ---------------------------------------------------------------- mobile (390px frame) */
+@media (max-width: 767px) {
+  .sa-ph {
+    --mu: clamp(0.75px, calc(100vw / 390), 1.45px);
+  }
+  @supports (width: 1cqw) {
+    .sa-ph {
+      --mu: clamp(0.75px, calc(100cqw / 390), 1.45px);
+    }
+  }
+  .sa-ph__overlay { opacity: var(--ph-overlay-o-m); }
+  .sa-ph__inner {
+    max-width: calc(390 * var(--mu));
+    padding:
+      max(calc(var(--sa-header-height, 72px) + 24px), calc(var(--ph-pt-m) * var(--mu)))
+      calc(var(--ph-px-m) * var(--mu))
+      calc(var(--ph-pb-m) * var(--mu));
+  }
+  .sa-ph__content,
+  .sa-ph--align-left .sa-ph__content {
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+    max-width: calc(var(--ph-body-w-m) * var(--mu));
+  }
+  .sa-ph__script {
+    display: flex;
+    align-items: center;
+    height: calc(var(--ph-script-h-m) * var(--mu));
+    font-size: calc(var(--ph-script-m) * var(--mu));
+    line-height: .9;
+    overflow: visible;
+  }
+  .sa-ph__title {
+    margin-top: calc(var(--ph-g1-m) * var(--mu));
+    font-size: calc(var(--ph-title-m) * var(--mu));
+    line-height: var(--ph-title-lh-m);
+    letter-spacing: var(--ph-title-ls-m);
+  }
+  .sa-ph__body {
+    margin-top: calc(var(--ph-g2-m) * var(--mu));
+    width: calc(var(--ph-body-w-m) * var(--mu));
+    max-width: 100%;
+    font-size: calc(var(--ph-body-m) * var(--mu));
+    line-height: var(--ph-body-lh-m);
+    letter-spacing: var(--ph-body-ls-m);
+  }
+  .sa-ph--eye-mobile .sa-ph__eyebrow,
+  .sa-ph--eye-always .sa-ph__eyebrow {
+    display: inline-flex;
+    gap: calc(12 * var(--mu));
+    margin-top: calc(var(--ph-g3-m) * var(--mu));
+  }
+  .sa-ph__eyebrow-rule { width: calc(var(--ph-eye-rule) * var(--mu)); }
+  .sa-ph__eyebrow-text { font-size: calc(var(--ph-eye-size) * var(--mu)); }
+}
+
+/* Hidden only until JS takes over (prevents flash before intro) */
+.sa-preload .sa-ph [data-sa-hide] { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-ph__media,
+  .sa-ph__media-par,
+  .sa-ph__media-scale,
+  .sa-ph__content { will-change: auto; }
+}

@@ -8,11 +8,29 @@
 
 {%- liquid
   assign s = section.settings
+  assign tpl_full = template.name
+  if template.suffix != blank
+    assign tpl_full = template.name | append: '.' | append: template.suffix
+  endif
+  assign hero_templates = s.transparent_templates
+  if hero_templates == nil
+    assign hero_templates = 'page.shop'
+  endif
+
   assign transparent = false
   case s.transparent_mode
     when 'home'
       if template.name == 'index'
         assign transparent = true
+      elsif hero_templates != blank
+        assign t_list = hero_templates | split: ','
+        for item in t_list
+          assign item_clean = item | strip
+          if item_clean == tpl_full or item_clean == template.suffix
+            assign transparent = true
+            break
+          endif
+        endfor
       endif
     when 'all'
       assign transparent = true
@@ -290,7 +308,7 @@
       "options": [
         {
           "value": "home",
-          "label": "Homepage only"
+          "label": "Homepage & hero pages"
         },
         {
           "value": "all",
@@ -301,7 +319,14 @@
           "label": "Never"
         }
       ],
-      "info": "Transparent header overlays the first section (e.g. the SA · Hero)."
+      "info": "Transparent header overlays the first section (e.g. SA · Hero or SA · Page hero)."
+    },
+    {
+      "type": "text",
+      "id": "transparent_templates",
+      "label": "Hero page templates (when set to Homepage & hero pages)",
+      "default": "page.shop",
+      "info": "Comma-separated templates or suffixes with a top hero (e.g. page.shop, page.about-us, page.contact)."
     },
     {
       "type": "select",

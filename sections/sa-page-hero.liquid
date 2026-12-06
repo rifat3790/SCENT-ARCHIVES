@@ -1,0 +1,670 @@
+{%- comment -%}
+  Scent Archives — Page Hero (Shop / About / Contact editorial banner)
+  Desktop scales from 1920px (--u); mobile (<=767px) scales from 390px (--mu)
+  with exact Figma line breaks and left-ruled mobile eyebrow.
+{%- endcomment -%}
+{{ 'sa-page-hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-page-hero.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-ph-' | append: section.id
+  assign img = s.image
+  assign img_m = s.image_mobile
+  assign title_tag = s.title_tag | default: 'h1'
+
+  assign t_lh = s.title_line_height | times: 1.0 | divided_by: s.title_size
+  assign t_ls = s.title_letter_spacing | times: 1.0 | divided_by: s.title_size
+  assign t_lh_m = s.title_line_height_mobile | times: 1.0 | divided_by: s.title_size_mobile
+  assign t_ls_m = s.title_letter_spacing_mobile | times: 1.0 | divided_by: s.title_size_mobile
+
+  assign b_lh = s.body_line_height | times: 1.0 | divided_by: s.body_size
+  assign b_ls = s.body_letter_spacing | times: 1.0 | divided_by: s.body_size
+  assign b_mw_em = s.body_width | times: 1.0 | divided_by: s.body_size
+  assign b_lh_m = s.body_line_height_mobile | times: 1.0 | divided_by: s.body_size_mobile
+  assign b_ls_m = s.body_letter_spacing_mobile | times: 1.0 | divided_by: s.body_size_mobile
+
+  assign e_lh = s.eyebrow_line_height | times: 1.0 | divided_by: s.eyebrow_size
+  assign e_ls = s.eyebrow_letter_spacing | times: 1.0 | divided_by: s.eyebrow_size
+  assign e_color = s.text_color | color_modify: 'alpha', 0.8
+-%}
+
+{%- style -%}
+  #{{ uid }} {
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --ph-bg: {{ s.reveal_color }};
+    --ph-text: {{ s.text_color }};
+    --ph-eyebrow: {{ e_color }};
+    --ph-overlay: {{ s.overlay_color }};
+    --ph-overlay-o: {{ s.overlay_opacity | divided_by: 100.0 }};
+    --ph-overlay-o-m: {{ s.overlay_opacity_mobile | divided_by: 100.0 }};
+    --ph-grain-o: {{ s.grain_opacity | divided_by: 100.0 }};
+    --ph-pt: {{ s.padding_top }};
+    --ph-pb: {{ s.padding_bottom }};
+    --ph-px: {{ s.padding_x }};
+    --ph-pt-m: {{ s.padding_top_mobile }};
+    --ph-pb-m: {{ s.padding_bottom_mobile }};
+    --ph-px-m: {{ s.padding_x_mobile }};
+    --ph-script: {{ s.script_size }};
+    --ph-script-m: {{ s.script_size_mobile }};
+    --ph-script-h-m: {{ s.script_height_mobile }};
+    --ph-title: {{ s.title_size }};
+    --ph-title-lh: {{ t_lh }};
+    --ph-title-ls: {{ t_ls }}em;
+    --ph-title-m: {{ s.title_size_mobile }};
+    --ph-title-lh-m: {{ t_lh_m }};
+    --ph-title-ls-m: {{ t_ls_m }}em;
+    --ph-body: {{ s.body_size }};
+    --ph-body-lh: {{ b_lh }};
+    --ph-body-ls: {{ b_ls }}em;
+    --ph-body-mw: {{ b_mw_em }}em;
+    --ph-body-m: {{ s.body_size_mobile }};
+    --ph-body-lh-m: {{ b_lh_m }};
+    --ph-body-ls-m: {{ b_ls_m }}em;
+    --ph-body-w-m: {{ s.body_width_mobile }};
+    --ph-g1: {{ s.gap_script }};
+    --ph-g2: {{ s.gap_body }};
+    --ph-g1-m: {{ s.gap_script_mobile }};
+    --ph-g2-m: {{ s.gap_body_mobile }};
+    --ph-g3-m: {{ s.gap_eyebrow_mobile }};
+    --ph-eye-size: {{ s.eyebrow_size }};
+    --ph-eye-lh: {{ e_lh }};
+    --ph-eye-ls: {{ e_ls }}em;
+    --ph-eye-rule: {{ s.eyebrow_rule_width }};
+  }
+{%- endstyle -%}
+
+<sa-page-hero
+  id="{{ uid }}"
+  class="sa-ph sa-ph--align-{{ s.align_desktop }} sa-ph--eye-{{ s.eyebrow_visibility }}{% unless s.full_bleed %} sa-ph--boxed{% endunless %}"
+  data-sa-section
+  data-sa-trail="{{ s.trail_color }}"
+  data-intro="{{ s.enable_intro }}"
+  data-parallax="{{ s.scroll_parallax }}"
+  data-mouse-parallax="{{ s.mouse_parallax }}"
+>
+  <div class="sa-ph__stage">
+    <div class="sa-ph__media" data-sa-hide>
+      <div class="sa-ph__media-par">
+        <div class="sa-ph__media-scale">
+          {%- assign render_img = img | default: img_m -%}
+          {%- if render_img != blank -%}
+            {% render 'sa-picture',
+              image: render_img,
+              image_mobile: img_m,
+              class: 'sa-ph__img',
+              sizes: '100vw',
+              loading: 'eager',
+              widths: '750, 1100, 1500, 1920, 2560, 3200, 3840'
+            %}
+          {%- else -%}
+            <div class="sa-ph__placeholder">
+              {{ 'lifestyle-2' | placeholder_svg_tag: 'sa-ph__placeholder-svg' }}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+      <div class="sa-ph__overlay" aria-hidden="true"></div>
+      {%- if s.show_grain -%}<div class="sa-ph__grain" aria-hidden="true"></div>{%- endif -%}
+    </div>
+
+    <div class="sa-ph__inner">
+      <div class="sa-ph__content">
+        {%- if s.script_text != blank -%}
+          <p class="sa-ph__script" data-sa-hide>
+            <span class="sa-ph__script-inner">{{ s.script_text | escape }}</span>
+          </p>
+        {%- endif -%}
+
+        {%- if s.title != blank -%}
+          <{{ title_tag }} class="sa-ph__title" data-sa-fit data-sa-hide>{{ s.title | escape | newline_to_br }}</{{ title_tag }}>
+        {%- endif -%}
+
+        {%- if s.body != blank -%}
+          <p class="sa-ph__body" data-sa-hide>{{ s.body | escape | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if s.eyebrow_text != blank and s.eyebrow_visibility != 'never' -%}
+          <div class="sa-ph__eyebrow">
+            <span class="sa-ph__eyebrow-rule" aria-hidden="true" data-sa-hide></span>
+            <span class="sa-ph__eyebrow-text" data-sa-hide>{{ s.eyebrow_text | escape }}</span>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</sa-page-hero>
+
+{%- comment -%} theme-check-disable ExcessiveSettingsCount {%- endcomment -%}
+{% schema %}
+{
+  "name": "SA · Page hero",
+  "class": "sa-section-page-hero",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image (desktop)",
+      "info": "Recommended 3840 × 1200px (1920 × 600 proportion). Set a focal point to control cropping."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image (mobile, optional)",
+      "info": "Recommended 1170 × 1320px (390 × 440 proportion)."
+    },
+    {
+      "type": "color",
+      "id": "reveal_color",
+      "label": "Background / reveal color",
+      "default": "#2A1F15"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#1E150D"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity (desktop)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity_mobile",
+      "label": "Overlay opacity (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "show_grain",
+      "label": "Film grain texture",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "grain_opacity",
+      "label": "Grain opacity",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "default": 7
+    },
+    {
+      "type": "checkbox",
+      "id": "full_bleed",
+      "label": "Full-bleed background beyond 1920px",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "trail_color",
+      "label": "Footsteps trail color",
+      "default": "#AF9667"
+    },
+    {
+      "type": "select",
+      "id": "align_desktop",
+      "label": "Desktop alignment",
+      "default": "center",
+      "options": [
+        { "value": "center", "label": "Center" },
+        { "value": "left", "label": "Left" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "script_text",
+      "label": "Script eyebrow",
+      "default": "The collection"
+    },
+    {
+      "type": "range",
+      "id": "script_size",
+      "label": "Script size (desktop, at 1920px)",
+      "min": 40,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "script_size_mobile",
+      "label": "Script size (mobile, at 390px)",
+      "min": 24,
+      "max": 96,
+      "step": 1,
+      "unit": "px",
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "script_height_mobile",
+      "label": "Script box height (mobile, at 390px)",
+      "min": 20,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "Heading",
+      "default": "SHOP THE ARCHIVE"
+    },
+    {
+      "type": "select",
+      "id": "title_tag",
+      "label": "Heading HTML tag",
+      "default": "h1",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "p", "label": "Paragraph" }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size (desktop, at 1920px)",
+      "min": 32,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "title_line_height",
+      "label": "Heading line height (desktop, at 1920px)",
+      "min": 36,
+      "max": 130,
+      "step": 1,
+      "unit": "px",
+      "default": 65
+    },
+    {
+      "type": "range",
+      "id": "title_letter_spacing",
+      "label": "Heading letter spacing (desktop)",
+      "min": 0,
+      "max": 6,
+      "step": 0.1,
+      "unit": "px",
+      "default": 2.2
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Heading size (mobile, at 390px)",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "title_line_height_mobile",
+      "label": "Heading line height (mobile, at 390px)",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "title_letter_spacing_mobile",
+      "label": "Heading letter spacing (mobile)",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Description",
+      "default": "Every fragrance is kept as an entry in the archive created slowly, with intention, and released only when it is ready."
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Description size (desktop, at 1920px)",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "body_line_height",
+      "label": "Description line height (desktop, at 1920px)",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 27
+    },
+    {
+      "type": "range",
+      "id": "body_letter_spacing",
+      "label": "Description letter spacing (desktop)",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0.5
+    },
+    {
+      "type": "range",
+      "id": "body_width",
+      "label": "Description max width (desktop, at 1920px)",
+      "min": 407,
+      "max": 1007,
+      "step": 10,
+      "unit": "px",
+      "default": 747
+    },
+    {
+      "type": "range",
+      "id": "body_size_mobile",
+      "label": "Description size (mobile, at 390px)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "body_line_height_mobile",
+      "label": "Description line height (mobile, at 390px)",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 21
+    },
+    {
+      "type": "range",
+      "id": "body_letter_spacing_mobile",
+      "label": "Description letter spacing (mobile)",
+      "min": 0,
+      "max": 3,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0.4
+    },
+    {
+      "type": "range",
+      "id": "body_width_mobile",
+      "label": "Content max width (mobile, at 390px)",
+      "min": 222,
+      "max": 382,
+      "step": 2,
+      "unit": "px",
+      "default": 342
+    },
+    {
+      "type": "header",
+      "content": "Bottom note (Collection line)"
+    },
+    {
+      "type": "select",
+      "id": "eyebrow_visibility",
+      "label": "Show bottom note",
+      "default": "mobile",
+      "options": [
+        { "value": "mobile", "label": "Mobile only" },
+        { "value": "always", "label": "Desktop & mobile" },
+        { "value": "never", "label": "Hidden" }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Bottom note text",
+      "default": "Collection № 1  ·  Abu Dhabi, UAE"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Font size (at 390px)",
+      "min": 9,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 11
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_line_height",
+      "label": "Line height (at 390px)",
+      "min": 10,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_letter_spacing",
+      "label": "Letter spacing (at 390px)",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_rule_width",
+      "label": "Left border width (at 390px)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Container"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width content",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 960,
+      "max": 2560,
+      "step": 20,
+      "unit": "px",
+      "default": 1920
+    },
+    {
+      "type": "header",
+      "content": "Spacing — desktop (at 1920px)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 40,
+      "max": 340,
+      "step": 3,
+      "unit": "px",
+      "default": 181
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 40,
+      "max": 340,
+      "step": 4,
+      "unit": "px",
+      "default": 180
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Side padding",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "gap_script",
+      "label": "Script → heading",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "gap_body",
+      "label": "Heading → description",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Spacing — mobile (at 390px)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding",
+      "min": 69,
+      "max": 269,
+      "step": 2,
+      "unit": "px",
+      "default": 189
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_x_mobile",
+      "label": "Side padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "gap_script_mobile",
+      "label": "Script → heading",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "gap_body_mobile",
+      "label": "Heading → description",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "gap_eyebrow_mobile",
+      "label": "Description → bottom note",
+      "min": 0,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_intro",
+      "label": "Intro animation",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "scroll_parallax",
+      "label": "Scroll parallax (desktop)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "mouse_parallax",
+      "label": "Text follows cursor (desktop)",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Page hero"
+    }
+  ]
+}
+{% endschema %}

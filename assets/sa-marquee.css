@@ -1,0 +1,163 @@
+/* SA · Marquee (sections/sa-marquee.liquid)
+   Endless GPU-composited horizontal ticker with seamless seam alignment.
+   Desktop scales via --u (1920px); Mobile/Tablet scales via --mu (100cqw / 390). */
+
+.sa-mq {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  background-color: var(--sa-mq-bg, #E5E3D7);
+  color: var(--sa-mq-text, #342209);
+  --sa-mq-border: rgba(52, 34, 9, 0.25);
+  --sa-mq-gap: calc(var(--sa-mq-gap-desk, 56) * var(--u));
+}
+
+.sa-mq__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sa-mq__rule {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 1px;
+  background-color: var(--sa-mq-border);
+  transform-origin: center center;
+}
+
+.sa-mq__viewport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(var(--sa-mq-h, 112) * var(--u));
+  overflow: hidden;
+}
+
+.sa-mq__track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: saMqScroll var(--sa-mq-dur, 42s) linear infinite;
+}
+
+.sa-mq[data-direction="right"] .sa-mq__track {
+  animation-name: saMqScrollReverse;
+}
+
+@keyframes saMqScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes saMqScrollReverse {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.sa-mq__group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--sa-mq-gap);
+  padding-right: var(--sa-mq-gap);
+}
+
+.sa-mq__text {
+  display: inline-block;
+  margin: 0;
+  font-family: var(--sa-font-sans, 'Arimo', sans-serif);
+  font-size: calc(18 * var(--u));
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.16667; /* 21px at 18px */
+  letter-spacing: 0.23889em; /* 4.3px at 18px */
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  transition: opacity 0.3s ease;
+}
+
+a.sa-mq__text:hover {
+  opacity: 0.65;
+}
+
+a.sa-mq__text:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.sa-mq__icon {
+  display: block;
+  flex-shrink: 0;
+  width: calc(64 * var(--u));
+  height: calc(32 * var(--u));
+  color: var(--sa-mq-text, #342209);
+}
+
+/* Fallback CSS pause only when WAAPI/JS is unavailable */
+.sa-mq[data-pause-hover="true"].sa-mq--css-hover:hover .sa-mq__track {
+  animation-play-state: paused;
+}
+
+/* ─── Mobile & Tablet (<= 1023px) ─── */
+@media (max-width: 1023px) {
+  .sa-mq {
+    container-type: inline-size;
+    --mu: min(1.38px, calc(100vw / 390));
+    --mu: min(1.38px, calc(100cqw / 390));
+    --sa-mq-gap: calc(var(--sa-mq-gap-mob, 32) * var(--mu));
+  }
+
+  .sa-mq__viewport {
+    height: calc((var(--sa-mq-py-mob, 21) * 2 + 14) * var(--mu));
+    padding: 0;
+  }
+
+  .sa-mq__text {
+    font-size: calc(12 * var(--mu));
+    line-height: 1.16667; /* 14px at 12px */
+    letter-spacing: 0.24167em; /* 2.9px at 12px */
+  }
+
+  .sa-mq__icon {
+    width: calc(64 * var(--mu));
+    height: calc(32 * var(--mu));
+  }
+}
+
+/* ─── Reduced Motion: clean centered static bar ─── */
+@media (prefers-reduced-motion: reduce) {
+  .sa-mq__track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+    transform: none;
+  }
+
+  .sa-mq__group[aria-hidden="true"] {
+    display: none;
+  }
+
+  .sa-mq__group {
+    padding-right: 0;
+  }
+
+  .sa-mq__group > :nth-child(n + 4) {
+    display: none;
+  }
+}

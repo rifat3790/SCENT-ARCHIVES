@@ -1,0 +1,163 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "sa_page_hero": {
+      "type": "sa-page-hero",
+      "settings": {
+        "image": "shopify://shop_images/image_136.png",
+        "image_mobile": "shopify://shop_images/Plate_I_Sunlight_on_sandstone_mobile_full_bleed.png",
+        "reveal_color": "#2a1f15",
+        "overlay_color": "#1e150d",
+        "overlay_opacity": 0,
+        "overlay_opacity_mobile": 0,
+        "show_grain": true,
+        "grain_opacity": 7,
+        "full_bleed": true,
+        "text_color": "#e5e3d7",
+        "trail_color": "#af9667",
+        "align_desktop": "center",
+        "script_text": "The collection",
+        "script_size": 80,
+        "script_size_mobile": 44,
+        "script_height_mobile": 32,
+        "title": "SHOP THE ARCHIVE",
+        "title_tag": "h1",
+        "title_size": 72,
+        "title_line_height": 65,
+        "title_letter_spacing": 2.2,
+        "title_size_mobile": 34,
+        "title_line_height_mobile": 34,
+        "title_letter_spacing_mobile": 0,
+        "body": "Every fragrance is kept as an entry in the archive created slowly, with intention, and released only when it is ready.",
+        "body_size": 18,
+        "body_line_height": 27,
+        "body_letter_spacing": 0.5,
+        "body_width": 747,
+        "body_size_mobile": 13,
+        "body_line_height_mobile": 21,
+        "body_letter_spacing_mobile": 0.4,
+        "body_width_mobile": 342,
+        "eyebrow_visibility": "mobile",
+        "eyebrow_text": "Collection № 1  ·  Abu Dhabi, UAE",
+        "eyebrow_size": 11,
+        "eyebrow_line_height": 14,
+        "eyebrow_letter_spacing": 2,
+        "eyebrow_rule_width": 32,
+        "full_width": false,
+        "max_width": 1920,
+        "padding_top": 181,
+        "padding_bottom": 180,
+        "padding_x": 60,
+        "gap_script": 16,
+        "gap_body": 32,
+        "padding_top_mobile": 189,
+        "padding_bottom_mobile": 60,
+        "padding_x_mobile": 24,
+        "gap_script_mobile": 16,
+        "gap_body_mobile": 16,
+        "gap_eyebrow_mobile": 16,
+        "enable_intro": true,
+        "scroll_parallax": true,
+        "mouse_parallax": true
+      }
+    },
+    "sa_shop_entries": {
+      "type": "sa-shop-entries",
+      "blocks": {
+        "entry_01": {
+          "type": "entry",
+          "settings": {
+            "product": "my-muse",
+            "script_text": "Archive 01",
+            "title": "",
+            "meta": "Eau de Parfum   ·   50 ML / 1.7 FL. OZ.",
+            "notes": "Warm  ·  Creamy  ·  Woody",
+            "description": "A warm, creamy composition with a distinct woody character. Fresh cardamom opens onto tobacco and amber, settling into soft vanilla and powdery musk.",
+            "price_text": "",
+            "atc_label": "ADD TO BAG",
+            "view_label": "VIEW FRAGRANCE",
+            "secondary_link": "",
+            "cursor_label": "View"
+          }
+        }
+      },
+      "block_order": [
+        "entry_01"
+      ],
+      "settings": {
+        "list_heading": "ALL ENTRIES",
+        "auto_count": true,
+        "list_heading_override": "",
+        "auto_archive_label": true,
+        "missing_product_msg": "Please assign a product to enable Add to Bag.",
+        "bg_color": "#e5e3d7",
+        "text_color": "#342209",
+        "gold_color": "#af9667",
+        "btn_text_color": "#e5e3d7",
+        "show_image_border": false,
+        "show_paper": true,
+        "paper_opacity": 55,
+        "show_texture": false,
+        "tilt_strength": 3,
+        "pt": 110,
+        "pb": 140,
+        "px": 60,
+        "entry_gap": 100,
+        "pt_mob": 60,
+        "pb_mob": 60,
+        "px_mob": 24
+      }
+    },
+    "sa_marquee": {
+      "type": "sa-marquee",
+      "blocks": {
+        "phrase_01": {
+          "type": "item",
+          "settings": {
+            "text": "Crafted in Abu Dhabi, UAE",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "phrase_01"
+      ],
+      "settings": {
+        "fallback_text": "Crafted in Abu Dhabi, UAE",
+        "aria_label": "Crafted in Abu Dhabi, UAE",
+        "bg_color": "#e5e3d7",
+        "text_color": "#342209",
+        "show_borders": true,
+        "border_opacity": 25,
+        "direction": "left",
+        "speed": 55,
+        "speed_mobile": 40,
+        "pause_on_hover": true,
+        "scroll_boost": true,
+        "height_desktop": 112,
+        "gap_desktop": 56,
+        "gap_mobile": 32,
+        "pad_y_mobile": 21
+      }
+    },
+    "main": {
+      "type": "page",
+      "disabled": true,
+      "settings": {}
+    }
+  },
+  "order": [
+    "sa_page_hero",
+    "sa_shop_entries",
+    "sa_marquee",
+    "main"
+  ]
+}

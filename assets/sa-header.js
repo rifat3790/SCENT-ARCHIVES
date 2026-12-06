@@ -58,7 +58,10 @@ if (!customElements.get('sa-header')) {
 
       // Live cart count
       if (window.MinimogEvents && window.MinimogTheme && MinimogTheme.pubSubEvents) {
-        const unsub = MinimogEvents.subscribe(MinimogTheme.pubSubEvents.cartUpdate, () => this.refreshCount());
+        const unsub = MinimogEvents.subscribe(MinimogTheme.pubSubEvents.cartUpdate, (ev) => {
+          if (ev && ev.cart && typeof ev.cart.item_count === 'number') this.setCount(ev.cart.item_count);
+          else this.refreshCount();
+        });
         if (typeof unsub === 'function') this.cleanups.push(unsub);
       }
       this.onCartRefresh = () => this.refreshCount();
@@ -156,7 +159,7 @@ if (!customElements.get('sa-header')) {
         });
       };
 
-      const hero = document.querySelector('sa-hero');
+      const hero = document.querySelector('sa-hero, sa-page-hero');
       if (hero && !this.SA.designMode) {
         document.addEventListener('sa:hero-intro', play, { once: true });
         setTimeout(play, 1800);

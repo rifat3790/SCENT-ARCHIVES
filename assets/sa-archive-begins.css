@@ -95,6 +95,15 @@
   width: calc(var(--ar-gz-w) * var(--u));
   aspect-ratio: 400 / 374;
   color: var(--ar-gz);
+  overflow: visible;
+}
+.sa-arc__walk-cv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
 }
 .sa-arc--gz-left .sa-arc__gazelle { right: auto; left: calc(var(--ar-gz-r) * var(--u)); }
 .sa-arc__gz-move {
@@ -102,10 +111,12 @@
   left: 12.1%;
   top: 10.9%;
   width: 64.25%;
+  overflow: visible;
   will-change: transform;
 }
 .sa-arc__gz-svg,
 .sa-arc__gz-img { display: block; width: 100%; height: auto; overflow: visible; }
+.sa-gz__walk,
 .sa-gz__anim { transform-box: fill-box; transform-origin: 50% 100%; }
 @media (hover: hover) and (pointer: fine) {
   .sa-arc__gz-move { cursor: pointer; }

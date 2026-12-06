@@ -1,0 +1,606 @@
+{{ 'sa-shop-entries.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-shop-entries.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign bg_color = s.bg_color | default: '#E5E3D7'
+  assign text_color = s.text_color | default: '#342209'
+  assign gold_color = s.gold_color | default: '#AF9667'
+  assign btn_text_color = s.btn_text_color | default: '#E5E3D7'
+  assign paper_opacity = s.paper_opacity | default: 55 | divided_by: 100.0
+
+  assign entry_count = section.blocks.size
+  assign count_padded = entry_count | prepend: '0' | slice: -2, 2
+  assign list_heading_base = s.list_heading | default: 'ALL ENTRIES'
+  if s.list_heading_override != blank
+    assign list_heading_display = s.list_heading_override
+  elsif s.auto_count
+    assign list_heading_display = list_heading_base | append: ' (' | append: count_padded | append: ')'
+  else
+    assign list_heading_display = list_heading_base
+  endif
+
+  assign currency_code = cart.currency.iso_code | default: shop.currency
+  assign sold_out_label = 'products.product.sold_out' | t
+  if sold_out_label contains 'translation missing'
+    assign sold_out_label = 'Sold Out'
+  endif
+-%}
+
+<section
+  id="sa-shop-entries-{{ section.id }}"
+  class="sa-se sa-section"
+  data-sa-section
+  data-sa-entries-section
+  data-sa-trail="{{ text_color }}"
+  style="
+    --sa-se-bg: {{ bg_color }};
+    --sa-se-text: {{ text_color }};
+    --sa-se-gold: {{ gold_color }};
+    --sa-se-btn-text: {{ btn_text_color }};
+    --sa-se-tex-op: {{ paper_opacity }};
+    --sa-se-pt: {{ s.pt | default: 110 }};
+    --sa-se-px: {{ s.px | default: 60 }};
+    --sa-se-pb: {{ s.pb | default: 140 }};
+    --sa-se-pt-mob: {{ s.pt_mob | default: 60 }};
+    --sa-se-px-mob: {{ s.px_mob | default: 24 }};
+    --sa-se-pb-mob: {{ s.pb_mob | default: 60 }};
+    --sa-se-row-gap: {{ s.entry_gap | default: 100 }};
+    --sa-se-gap-script: {{ s.gap_script | default: -10 }};
+    --sa-se-gap-script-mob: {{ s.gap_script_mob | default: -6 }};
+  "
+>
+  {%- if s.show_paper -%}
+    <span class="sa-paper sa-se__bg-tex" aria-hidden="true"></span>
+  {%- endif -%}
+
+  {%- if s.show_texture -%}
+    <span class="sa-texture" aria-hidden="true"></span>
+  {%- endif -%}
+
+  <div class="sa-se__wrap">
+    {%- if list_heading_display != blank -%}
+      <header class="sa-se__list-hdr">
+        <p class="sa-se__list-count" data-sa-lines data-delay="0.04" data-start="top 94%">
+          {{ list_heading_display | escape }}
+        </p>
+        <span class="sa-se__list-line" data-sa-line data-delay="0.08" data-start="top 94%" aria-hidden="true"></span>
+      </header>
+    {%- endif -%}
+
+    <div class="sa-se__list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign p = b.product
+          assign entry_variant = blank
+          assign variant_id = ''
+          assign is_available = true
+
+          if p != blank
+            assign entry_variant = p.first_available_variant | default: p.selected_or_first_available_variant
+            if entry_variant != blank
+              assign variant_id = entry_variant.id
+              assign is_available = entry_variant.available
+            else
+              assign is_available = p.available
+            endif
+          endif
+
+          assign entry_img = b.image
+          if entry_img == blank and p != blank
+            assign entry_img = p.featured_image
+          endif
+
+          assign entry_img_mob = b.image_mobile | default: entry_img
+
+          assign entry_url = b.secondary_link
+          if entry_url == blank and p != blank
+            assign entry_url = p.url
+          endif
+          if entry_url == blank
+            assign entry_url = '#'
+          endif
+
+          assign entry_title = b.title
+          if entry_title == blank and p != blank
+            assign entry_title = p.title
+          endif
+          if entry_title == blank
+            assign entry_title = 'MY MUSE'
+          endif
+
+          assign entry_desc = b.description
+          if entry_desc == blank and p != blank and p.description != blank
+            assign entry_desc = p.description | strip_html | strip
+          endif
+
+          assign entry_price = b.price_text
+          if entry_price == blank
+            if p != blank
+              assign raw_price = entry_variant.price | default: p.price
+              assign formatted_num = raw_price | money_without_currency | remove: '.00'
+              assign entry_price = currency_code | append: ' ' | append: formatted_num
+            else
+              assign entry_price = 'AED 149'
+            endif
+          endif
+
+          assign idx_num = forloop.index | prepend: '0' | slice: -2, 2
+          assign script_label = b.script_text
+          if script_label == blank and s.auto_archive_label
+            assign script_label = 'Archive ' | append: idx_num
+          endif
+
+          assign img_loading = 'lazy'
+          if forloop.first
+            assign img_loading = 'eager'
+          endif
+
+          assign btn_atc_label = b.atc_label | default: 'ADD TO BAG'
+          assign btn_view_label = b.view_label | default: 'VIEW FRAGRANCE'
+          assign cursor_label = b.cursor_label | default: 'View'
+          assign img_sizes = '(max-width: 1023px) 100vw, 47vw'
+          assign form_id = 'sa-atc-' | append: section.id | append: '-' | append: block.id
+          assign tilt_val = s.tilt_strength | default: 3
+          assign border_cls = ''
+          if s.show_image_border
+            assign border_cls = ' sa-se__media--bordered'
+          endif
+          assign note_parts = b.notes | split: '·'
+        -%}
+
+        <article class="sa-se__entry" {{ block.shopify_attributes }}>
+          <div class="sa-se__media-col">
+            {%- if entry_url != '#' -%}
+              <a
+                href="{{ entry_url }}"
+                class="sa-se__media{{ border_cls }}"
+                aria-label="{{ entry_title | escape }}"
+                data-sa-reveal
+                data-delay="0.04"
+                data-start="top 94%"
+                {% if tilt_val > 0 %}
+                  data-sa-tilt
+                  data-max="{{ tilt_val }}"
+                {% endif %}
+                data-cursor-text="{{ cursor_label | escape }}"
+              >
+            {%- else -%}
+              <div
+                class="sa-se__media{{ border_cls }}"
+                data-sa-reveal
+                data-delay="0.04"
+                data-start="top 94%"
+                {% if tilt_val > 0 %}
+                  data-sa-tilt
+                  data-max="{{ tilt_val }}"
+                {% endif %}
+              >
+            {%- endif -%}
+
+              <span class="sa-se__img-par" data-sa-parallax="0.05">
+                <span class="sa-se__img-scale" data-sa-reveal-inner>
+                  {%- if entry_img != blank -%}
+                    {%- render 'sa-picture',
+                      image: entry_img,
+                      image_mobile: entry_img_mob,
+                      class: 'sa-se__img',
+                      sizes: img_sizes,
+                      loading: img_loading
+                    -%}
+                  {%- else -%}
+                    <div class="sa-se__placeholder" aria-hidden="true">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {%- endif -%}
+                </span>
+              </span>
+
+              {%- if tilt_val > 0 -%}
+                <span class="sa-se__glare" data-sa-glare aria-hidden="true"></span>
+              {%- endif -%}
+
+            {%- if entry_url != '#' -%}
+              </a>
+            {%- else -%}
+              </div>
+            {%- endif -%}
+          </div>
+
+          <div class="sa-se__body">
+            <div class="sa-se__head">
+              {%- if script_label != blank -%}
+                <span class="sa-se__script"><span data-sa-script data-delay="0.08" data-start="top 94%">{{ script_label | escape }}</span></span>
+              {%- endif -%}
+
+              {%- if entry_title != blank -%}
+                <h2 class="sa-se__title" data-sa-lines data-delay="0.16" data-stagger="0.07" data-start="top 94%">{{ entry_title | escape }}</h2>
+              {%- endif -%}
+
+              <span class="sa-se__head-rule" data-sa-line data-delay="0.24" data-start="top 94%" aria-hidden="true"></span>
+            </div>
+
+            <div class="sa-se__details">
+              {%- if b.meta != blank or b.notes != blank -%}
+                <div class="sa-se__meta-group">
+                  {%- if b.meta != blank -%}
+                    <p class="sa-se__meta" data-sa-fade data-y="14" data-delay="0.28" data-start="top 94%">{{ b.meta | escape }}</p>
+                  {%- endif -%}
+                  {%- if b.notes != blank -%}
+                    <p class="sa-se__notes" data-sa-stagger data-y="12" data-delay="0.32" data-stagger="0.08" data-start="top 94%">
+                      {%- for n in note_parts -%}
+                        <span class="sa-se__note" data-sa-item>{{ n | strip | escape }}</span>
+                        {%- unless forloop.last -%}
+                          <span class="sa-se__dot" data-sa-item aria-hidden="true">·</span>
+                        {%- endunless -%}
+                      {%- endfor -%}
+                    </p>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+
+              {%- if entry_desc != blank -%}
+                <p class="sa-se__desc" data-sa-lines data-delay="0.38" data-stagger="0.07" data-start="top 94%">{{ entry_desc | escape }}</p>
+              {%- endif -%}
+
+              {%- if entry_price != blank -%}
+                <p class="sa-se__price" data-sa-fade data-y="10" data-delay="0.44" data-start="top 95%">
+                  <span data-sa-count data-delay="0.44" data-start="top 95%">{{ entry_price | escape }}</span>
+                </p>
+              {%- endif -%}
+
+              <div class="sa-se__actions{% if btn_view_label == blank %} sa-se__actions--single{% endif %}" data-sa-stagger data-y="14" data-delay="0.5" data-stagger="0.08" data-start="top 95%">
+                <form
+                  method="post"
+                  action="{{ routes.cart_add_url }}"
+                  id="{{ form_id }}"
+                  class="sa-se__form"
+                  accept-charset="UTF-8"
+                  enctype="multipart/form-data"
+                  novalidate="novalidate"
+                  data-sa-atc-form
+                  data-sa-item
+                  data-missing-msg="{{ s.missing_product_msg | default: 'Please assign a product to enable Add to Bag.' | escape }}"
+                >
+                  <input type="hidden" name="form_type" value="product">
+                  <input type="hidden" name="utf8" value="✓">
+                  <input type="hidden" name="id" value="{{ variant_id }}">
+                  <input type="hidden" name="quantity" value="1">
+                  <button
+                    type="submit"
+                    name="add"
+                    class="sa-se__btn sa-se__btn--primary{% unless is_available %} is-soldout{% endunless %}"
+                    {% unless is_available %}disabled{% endunless %}
+                    data-sa-magnetic="0.16"
+                    aria-label="{% if is_available %}{{ btn_atc_label | escape }} — {{ entry_title | escape }}{% else %}{{ sold_out_label | escape }} — {{ entry_title | escape }}{% endif %}"
+                  >
+                    <span class="sa-se__btn-label">
+                      {%- if is_available -%}
+                        {{ btn_atc_label | escape }}
+                      {%- else -%}
+                        {{ sold_out_label | escape }}
+                      {%- endif -%}
+                    </span>
+                    <span class="sa-se__btn-spinner" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.28" stroke-width="2"></circle>
+                        <path d="M12 3a9 9 0 0 1 9 9" stroke="currentColor" stroke-width="2" stroke-linecap="square"></path>
+                      </svg>
+                    </span>
+                  </button>
+                </form>
+
+                {%- if btn_view_label != blank -%}
+                  <a
+                    href="{{ entry_url }}"
+                    class="sa-se__btn sa-se__btn--secondary"
+                    data-sa-item
+                    data-sa-magnetic="0.16"
+                    {% if entry_url == '#' %}aria-disabled="true"{% endif %}
+                  >
+                    <span class="sa-se__btn-label">{{ btn_view_label | escape }}</span>
+                  </a>
+                {%- endif -%}
+              </div>
+            </div>
+
+            <div class="sa-se__feedback" role="status" aria-live="polite"></div>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "SA · Shop entries",
+  "tag": "div",
+  "class": "sa-shop-entries-wrap",
+  "settings": [
+    {
+      "type": "header",
+      "content": "List header"
+    },
+    {
+      "type": "text",
+      "id": "list_heading",
+      "label": "Heading prefix",
+      "default": "ALL ENTRIES"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_count",
+      "label": "Append dynamic entry count (01)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "list_heading_override",
+      "label": "Full custom heading override"
+    },
+    {
+      "type": "checkbox",
+      "id": "auto_archive_label",
+      "label": "Auto-generate 'Archive 01' label if script text is blank",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "missing_product_msg",
+      "label": "Notice when product is not linked",
+      "default": "Please assign a product to enable Add to Bag."
+    },
+    {
+      "type": "header",
+      "content": "Media & Texture"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image_border",
+      "label": "Show product image border",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Primary ink & button fill",
+      "default": "#342209"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Notes accent color",
+      "default": "#AF9667"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Primary button text",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paper",
+      "label": "Show fine paper texture",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "paper_opacity",
+      "label": "Paper texture opacity (%)",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 55
+    },
+    {
+      "type": "checkbox",
+      "id": "show_texture",
+      "label": "Show film grain overlay",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Motion"
+    },
+    {
+      "type": "range",
+      "id": "tilt_strength",
+      "label": "Image 3D tilt (degrees, 0 = off)",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Desktop spacing (1920u scale)"
+    },
+    {
+      "type": "range",
+      "id": "pt",
+      "label": "Top padding",
+      "min": 40,
+      "max": 200,
+      "step": 5,
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "pb",
+      "label": "Bottom padding",
+      "min": 40,
+      "max": 220,
+      "step": 5,
+      "default": 140
+    },
+    {
+      "type": "range",
+      "id": "px",
+      "label": "Horizontal padding",
+      "min": 20,
+      "max": 160,
+      "step": 5,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "entry_gap",
+      "label": "Gap between entries",
+      "min": 40,
+      "max": 200,
+      "step": 10,
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "gap_script",
+      "label": "Script to heading offset",
+      "min": -48,
+      "max": 32,
+      "step": 2,
+      "default": -10
+    },
+    {
+      "type": "header",
+      "content": "Mobile spacing (390mu scale)"
+    },
+    {
+      "type": "range",
+      "id": "pt_mob",
+      "label": "Mobile top padding",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "pb_mob",
+      "label": "Mobile bottom padding",
+      "min": 24,
+      "max": 120,
+      "step": 4,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "px_mob",
+      "label": "Mobile horizontal padding",
+      "min": 12,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "gap_script_mob",
+      "label": "Mobile script to heading offset",
+      "min": -24,
+      "max": 24,
+      "step": 2,
+      "default": -6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "entry",
+      "name": "Archive entry",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product (supplies image, price, URL & cart variant)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom desktop image override"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Custom mobile image override"
+        },
+        {
+          "type": "text",
+          "id": "script_text",
+          "label": "Script eyebrow",
+          "default": "Archive 01"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title override (leave blank to use product title)",
+          "info": "Defaults to MY MUSE until a product is assigned."
+        },
+        {
+          "type": "text",
+          "id": "meta",
+          "label": "Concentration & volume line",
+          "default": "Eau de Parfum   ·   50 ML / 1.7 FL. OZ."
+        },
+        {
+          "type": "text",
+          "id": "notes",
+          "label": "Fragrance notes line",
+          "default": "Warm  ·  Creamy  ·  Woody"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description override",
+          "default": "A warm, creamy composition with a distinct woody character. Fresh cardamom opens onto tobacco and amber, settling into soft vanilla and powdery musk."
+        },
+        {
+          "type": "text",
+          "id": "price_text",
+          "label": "Price override (leave blank to use live product price)",
+          "info": "Defaults to AED 149 until a product is assigned."
+        },
+        {
+          "type": "text",
+          "id": "atc_label",
+          "label": "Primary CTA label",
+          "default": "ADD TO BAG"
+        },
+        {
+          "type": "text",
+          "id": "view_label",
+          "label": "Secondary CTA label",
+          "default": "VIEW FRAGRANCE"
+        },
+        {
+          "type": "url",
+          "id": "secondary_link",
+          "label": "Secondary link override (defaults to product URL)"
+        },
+        {
+          "type": "text",
+          "id": "cursor_label",
+          "label": "Hover cursor label",
+          "default": "View"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Shop entries",
+      "blocks": [
+        {
+          "type": "entry"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
