@@ -1,0 +1,22 @@
+{%- comment -%} Desktop nav item for SA · Header. Params: link, align {%- endcomment -%}
+{%- assign has_sub = false -%}
+{%- if link.links.size > 0 -%}{%- assign has_sub = true -%}{%- endif -%}
+<li class="sa-nav__item{% if has_sub %} sa-nav__item--has-sub{% endif %}" data-sa-h-intro>
+  <a
+    href="{{ link.url }}"
+    class="sa-nav__link sa-line"
+    {% if link.current %}aria-current="page"{% endif %}
+    {% if has_sub %}aria-haspopup="true"{% endif %}
+  >{{ link.title }}</a>
+  {%- if has_sub -%}
+    <div class="sa-nav__dropdown">
+      <ul class="sa-nav__sub" role="list">
+        {%- for child in link.links -%}
+          <li style="--i: {{ forloop.index }};">
+            <a href="{{ child.url }}" class="sa-nav__sublink sa-line"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  {%- endif -%}
+</li>

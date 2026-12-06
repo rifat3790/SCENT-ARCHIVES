@@ -1,0 +1,159 @@
+/* ==========================================================================
+   SA · Archive begins
+   Desktop values are Figma (1920) px multiplied by --u. Mobile frame = 390.
+   ========================================================================== */
+.sa-arc {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--ar-bg);
+  color: var(--ar-text);
+  isolation: isolate;
+}
+.sa-arc__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--sa-max);
+  margin-inline: auto;
+  padding: calc(var(--ar-pt) * var(--u)) 0 calc(var(--ar-pb) * var(--u));
+  box-sizing: border-box;
+}
+.sa-arc__content {
+  width: calc(var(--ar-col) * var(--u));
+  max-width: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ type */
+.sa-arc__heading {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  font-weight: 400;
+}
+.sa-arc__script {
+  display: block;
+  font-family: var(--sa-font-script);
+  font-weight: 400;
+  font-size: calc(var(--ar-script) * var(--u));
+  line-height: .9;
+  white-space: nowrap;
+}
+.sa-arc__title {
+  display: block;
+  width: 100%;
+  margin-top: calc(var(--ar-g1) * var(--u));
+  font-family: var(--sa-font-sans);
+  font-weight: 400;
+  font-size: calc(var(--ar-title) * var(--u));
+  line-height: 1;
+  letter-spacing: var(--ar-title-ls);
+  text-transform: uppercase;
+}
+.sa-arc__title > div { padding-bottom: .06em; margin-bottom: -.06em; }
+
+.sa-arc__seal {
+  width: calc(var(--ar-seal) * var(--u));
+  margin-top: calc(var(--ar-g2) * var(--u));
+  line-height: 0;
+}
+.sa-arc__seal-svg,
+.sa-arc__seal-img { display: block; width: 100%; height: auto; overflow: visible; }
+
+.sa-arc__text {
+  margin: calc(var(--ar-g3) * var(--u)) 0 0;
+  max-width: calc(var(--ar-body-w) / 16 * 1em);
+  font-family: var(--sa-font-sans);
+  font-size: max(12.8px, calc(16 * var(--u)));
+  font-weight: 400;
+  line-height: 1.625;
+  letter-spacing: .03125em;
+  text-transform: uppercase;
+}
+.sa-arc__cta { margin-top: calc(var(--ar-g4) * var(--u)); }
+.sa-arc__btn {
+  --al-gap: 6px;
+  --al-pb: 1px;
+  font-size: max(13px, calc(16 * var(--u)));
+  line-height: 1.1875;
+  letter-spacing: .03125em;
+}
+.sa-arc__icon { width: 1.25em; height: 1.25em; }
+
+/* ------------------------------------------------------------ gazelle
+   Box = Figma component (400 x 374) with the gazelle (257 x 296) inside. */
+.sa-arc__gazelle {
+  position: absolute;
+  right: calc(var(--ar-gz-r) * var(--u));
+  bottom: calc(var(--ar-gz-b) * var(--u));
+  width: calc(var(--ar-gz-w) * var(--u));
+  aspect-ratio: 400 / 374;
+  color: var(--ar-gz);
+}
+.sa-arc--gz-left .sa-arc__gazelle { right: auto; left: calc(var(--ar-gz-r) * var(--u)); }
+.sa-arc__gz-move {
+  position: absolute;
+  left: 12.1%;
+  top: 10.9%;
+  width: 64.25%;
+  will-change: transform;
+}
+.sa-arc__gz-svg,
+.sa-arc__gz-img { display: block; width: 100%; height: auto; overflow: visible; }
+.sa-gz__anim { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (hover: hover) and (pointer: fine) {
+  .sa-arc__gz-move { cursor: pointer; }
+}
+
+/* Hidden until the script sets its own states (no flash) */
+.sa-preload .sa-arc [data-arc-seal],
+.sa-preload .sa-arc [data-arc-gazelle] { opacity: 0; }
+
+/* ------------------------------------------------------------ tablet + mobile */
+@media (max-width: 1023px) {
+  .sa-arc__inner {
+    max-width: 680px;
+    padding: var(--ar-pt-m) var(--ar-px-m) var(--ar-pb-m);
+  }
+  .sa-arc__content { width: 100%; }
+
+  .sa-arc__script { font-size: clamp(calc(var(--ar-script-m) * .85px), calc(var(--ar-script-m) * 100vw / 390), calc(var(--ar-script-m) * 1.4px)); }
+  .sa-arc__title {
+    margin-top: var(--ar-g1-m);
+    font-size: clamp(calc(var(--ar-title-m) * .85px), calc(var(--ar-title-m) * 100vw / 390), calc(var(--ar-title-m) * 1.4px));
+    letter-spacing: var(--ar-title-ls-m);
+  }
+  .sa-arc__seal {
+    width: clamp(calc(var(--ar-seal-m) * .85px), calc(var(--ar-seal-m) * 100vw / 390), calc(var(--ar-seal-m) * 1.4px));
+    margin-top: var(--ar-g2-m);
+  }
+  .sa-arc__text {
+    margin-top: var(--ar-g3-m);
+    max-width: calc(var(--ar-body-w-m) / 12 * 1em);
+    font-size: 12px;
+    line-height: 1.75;
+    letter-spacing: .4px;
+  }
+  .sa-arc__cta { margin-top: var(--ar-g4-m); }
+  .sa-arc__btn { --al-gap: 6px; font-size: 12px; line-height: 16px; letter-spacing: 1px; }
+  .sa-arc__icon { width: 14px; height: 14px; }
+
+  .sa-arc__gazelle,
+  .sa-arc--gz-left .sa-arc__gazelle {
+    position: relative;
+    right: auto;
+    left: auto;
+    bottom: auto;
+    width: clamp(calc(var(--ar-gz-w-m) * .85px), calc(var(--ar-gz-w-m) * 100vw / 390), calc(var(--ar-gz-w-m) * 1.4px));
+    margin: var(--ar-g5-m) auto 0;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sa-arc__text { font-size: 14px; }
+}

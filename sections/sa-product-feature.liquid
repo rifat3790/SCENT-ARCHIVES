@@ -1,0 +1,548 @@
+{%- comment -%}
+  Scent Archives — Product feature ("Archive 01 · My Muse")
+{%- endcomment -%}
+{{ 'sa-product-feature.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-feat-' | append: section.id
+  assign p = s.product
+
+  assign img = s.image
+  if img == blank and p != blank
+    assign img = p.featured_image
+  endif
+
+  assign title = s.title
+  if title == blank and p != blank
+    assign title = p.title
+  endif
+
+  assign link = s.button_link
+  if link == blank and p != blank
+    assign link = p.url
+  endif
+
+  assign price_text = s.price_text
+  if s.use_product_price and p != blank
+    assign price_amount = p.price | money_without_currency | remove: '.00'
+    assign price_text = cart.currency.iso_code | append: ' ' | append: price_amount
+  endif
+-%}
+
+{%- style -%}
+  #{{ uid }} {
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --ft-bg: {{ s.bg_color }};
+    --ft-text: {{ s.text_color }};
+    --ft-meta: {{ s.text_color | color_modify: 'alpha', 0.7 }};
+    --ft-accent: {{ s.accent_color }};
+    --ft-border: {{ s.text_color | color_modify: 'alpha', 0.6 }};
+    --noise-o: {{ s.noise_opacity | divided_by: 100.0 }};
+    --ft-pt: {{ s.padding_top }};
+    --ft-pb: {{ s.padding_bottom }};
+    --ft-pl: {{ s.padding_left }};
+    --ft-gap: {{ s.column_gap }};
+    --ft-img-w: {{ s.image_width }};
+    --ft-script: {{ s.script_size }};
+    --ft-title: {{ s.title_size }};
+    --ft-script-m: {{ s.script_size_mobile }};
+    --ft-title-m: {{ s.title_size_mobile }};
+    --ft-g1: {{ s.gap_title }};
+    --ft-g2: {{ s.gap_meta }};
+    --ft-g3: {{ s.gap_notes }};
+    --ft-g4: {{ s.gap_desc }};
+    --ft-g5: {{ s.gap_price }};
+    --ft-desc-w: {{ s.desc_width }};
+    --ft-pt-m: {{ s.padding_top_mobile }}px;
+    --ft-pb-m: {{ s.padding_bottom_mobile }}px;
+    --ft-px-m: {{ s.padding_x_mobile }}px;
+    --ft-g-m: {{ s.gap_group_mobile }}px;
+    --ft-gi-m: {{ s.gap_inner_mobile }}px;
+  }
+{%- endstyle -%}
+
+<section id="{{ uid }}" class="sa-feat sa-feat--img-{{ s.image_position }}{% if s.border_desktop %} sa-feat--border{% endif %}" data-sa-section>
+  {%- if s.show_noise -%}<div class="sa-noise" aria-hidden="true"></div>{%- endif -%}
+
+  <div class="sa-feat__inner">
+    <div class="sa-feat__media">
+      <a
+        href="{{ link | default: '#' }}"
+        class="sa-feat__frame"
+        data-sa-reveal
+        data-sa-tilt
+        data-max="5"
+        data-cursor-text="{{ s.cursor_label | escape }}"
+        aria-label="{{ title | escape }}"
+        tabindex="-1"
+      >
+        <span class="sa-feat__img-par" data-sa-parallax="0.05">
+          <span class="sa-feat__img-scale" data-sa-reveal-inner>
+            {%- if img != blank -%}
+              {% render 'sa-picture',
+                image: img,
+                image_mobile: s.image_mobile,
+                class: 'sa-feat__img',
+                sizes: '(min-width: 1024px) 35vw, 100vw'
+              %}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'sa-feat__img sa-feat__placeholder' }}
+            {%- endif -%}
+          </span>
+        </span>
+        <span class="sa-feat__glare" data-sa-glare aria-hidden="true"></span>
+      </a>
+    </div>
+
+    <div class="sa-feat__content">
+      <h2 class="sa-feat__heading">
+        {%- if s.script_text != blank -%}
+          <span class="sa-feat__script"><span data-sa-script data-delay="0.12">{{ s.script_text | escape }}</span></span>
+        {%- endif -%}
+        {%- if title != blank -%}
+          <span class="sa-feat__title" data-sa-lines data-delay="0.36">{{ title | escape }}</span>
+        {%- endif -%}
+      </h2>
+
+      {%- if s.meta != blank or s.notes != blank -%}
+        <div class="sa-feat__group sa-feat__group--meta">
+          {%- if s.meta != blank -%}
+            <p class="sa-feat__meta" data-sa-fade data-y="12" data-delay="0.51">{{ s.meta | escape }}</p>
+          {%- endif -%}
+          {%- if s.notes != blank -%}
+            {%- assign notes = s.notes | split: '·' -%}
+            <p class="sa-feat__notes" data-sa-stagger data-delay="0.6" data-stagger="0.12">
+              {%- for n in notes -%}
+                <span class="sa-feat__note" data-sa-item>{{ n | strip | escape }}</span>
+                {%- unless forloop.last -%}<span class="sa-feat__dot" data-sa-item aria-hidden="true">·</span>{%- endunless -%}
+              {%- endfor -%}
+            </p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if s.description != blank or price_text != blank -%}
+        <div class="sa-feat__group sa-feat__group--desc">
+          {%- if s.description != blank -%}
+            <p class="sa-feat__desc" data-sa-lines data-delay="0.69" data-stagger="0.08">{{ s.description | escape }}</p>
+          {%- endif -%}
+          {%- if price_text != blank -%}
+            <p class="sa-feat__price" data-sa-fade data-y="10" data-delay="0.78"><span data-sa-count data-delay="0.78">{{ price_text | escape }}</span></p>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if s.button_label != blank -%}
+        <div class="sa-feat__cta" data-sa-fade data-y="12" data-delay="0.87">
+          <a href="{{ link | default: '#' }}" class="sa-arrow-link sa-feat__btn" data-sa-magnetic="0.2">
+            <span>{{ s.button_label | escape }}</span>
+            <svg class="sa-arrow-link__icon sa-feat__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <path d="M4.16748 9.9987H15.0008M11.6675 5.83203L15.8341 9.9987L11.6675 14.1654" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="sa-arrow-link__line" data-sa-line data-delay="0.99"></span>
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{%- comment -%} theme-check-disable ExcessiveSettingsCount {%- endcomment -%}
+{% schema %}
+{
+  "name": "SA · Product feature",
+  "class": "sa-section-feature",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Product"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "info": "Fills image, title, price and link when the fields below are empty."
+    },
+    {
+      "type": "checkbox",
+      "id": "use_product_price",
+      "label": "Use product price (e.g. AED 149)",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#30172C"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_noise",
+      "label": "Noise texture",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "noise_opacity",
+      "label": "Noise opacity",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "%",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image (mobile, optional)"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position (desktop)",
+      "default": "left",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Image width (at 1920px)",
+      "min": 400,
+      "max": 900,
+      "step": 5,
+      "unit": "px",
+      "default": 665
+    },
+    {
+      "type": "checkbox",
+      "id": "border_desktop",
+      "label": "Thin border on desktop",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "cursor_label",
+      "label": "Cursor label on image",
+      "default": "View"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Notes color",
+      "default": "#AF9667"
+    },
+    {
+      "type": "text",
+      "id": "script_text",
+      "label": "Script eyebrow",
+      "default": "Archive 01"
+    },
+    {
+      "type": "range",
+      "id": "script_size",
+      "label": "Script size (desktop, at 1920px)",
+      "min": 40,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "script_size_mobile",
+      "label": "Script size (mobile)",
+      "min": 24,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "My Muse",
+      "info": "Leave empty to use the product title."
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size (desktop, at 1920px)",
+      "min": 24,
+      "max": 120,
+      "step": 1,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Title size (mobile)",
+      "min": 18,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "text",
+      "id": "meta",
+      "label": "Details line",
+      "default": "Eau de Parfum  ·  50 ML / 1.7 FL. OZ."
+    },
+    {
+      "type": "text",
+      "id": "notes",
+      "label": "Notes",
+      "default": "Warm · Creamy · Woody",
+      "info": "Separate notes with ·"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "A warm, creamy composition with a distinct woody character."
+    },
+    {
+      "type": "range",
+      "id": "desc_width",
+      "label": "Description max width (desktop)",
+      "min": 240,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "default": 460
+    },
+    {
+      "type": "text",
+      "id": "price_text",
+      "label": "Price text (when not using product price)",
+      "default": "AED 149"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Link label",
+      "default": "View fragrance"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Link",
+      "info": "Defaults to the product page."
+    },
+    {
+      "type": "header",
+      "content": "Container"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width content",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 960,
+      "max": 2560,
+      "step": 20,
+      "unit": "px",
+      "default": 1920
+    },
+    {
+      "type": "header",
+      "content": "Spacing — desktop (at 1920px)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 300,
+      "step": 3,
+      "unit": "px",
+      "default": 99
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "label": "Outer side padding",
+      "min": 0,
+      "max": 400,
+      "step": 4,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Image ↔ text gap",
+      "min": 40,
+      "max": 340,
+      "step": 3,
+      "unit": "px",
+      "default": 196
+    },
+    {
+      "type": "range",
+      "id": "gap_title",
+      "label": "Title → details",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "gap_meta",
+      "label": "Details → notes",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "gap_notes",
+      "label": "Notes → description",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "gap_desc",
+      "label": "Description → price",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "gap_price",
+      "label": "Price → link",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "header",
+      "content": "Spacing — mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_x_mobile",
+      "label": "Side padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "gap_group_mobile",
+      "label": "Gap between groups",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "gap_inner_mobile",
+      "label": "Gap inside groups",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Product feature"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,102 @@
+{% liquid
+  assign show_cookie_consent = settings.show_cookie_consent
+  assign cookie_consent_message = settings.cookie_consent_message
+  assign cookie_consent_allow = settings.cookie_consent_allow
+  assign cookie_consent_decline = settings.cookie_consent_decline
+  assign cookie_consent_learnmore = settings.cookie_consent_learnmore
+  assign cookie_consent_learnmore_link = settings.cookie_consent_learnmore_link
+  assign cookie_consent_placement = settings.cookie_consent_placement
+  assign cookie_consent_theme = settings.cookie_consent_theme
+  assign cookie_design_mode = settings.cookie_design_mode
+
+  assign should_show = show_cookie_consent
+
+  if cookie_design_mode and request.design_mode
+    assign should_show = true
+  endif
+%}
+
+{% if should_show %}
+{{ 'sa-cookie.css' | asset_url | stylesheet_tag }}
+<div id="m-cookie-banner" class="m-cookie-banner sa-cookie{% if cookie_design_mode and request.design_mode %} show{% endif %}" role="dialog" aria-live="polite" aria-label="{{ settings.sa_cookie_title | default: 'Cookies' | escape }}" data-sa-trail="#AF9667" {% if cookie_design_mode and request.design_mode %}style="display: flex;"{% endif %}>
+  <span class="sa-cookie__grain" aria-hidden="true"></span>
+  <div class="sa-cookie__body">
+    <div class="sa-cookie__head">
+      {%- if settings.sa_cookie_title != blank -%}
+        <p class="sa-cookie__title">{{ settings.sa_cookie_title | escape }}</p>
+      {%- endif -%}
+      <svg class="sa-cookie__hoof" viewBox="-6 -6 12 12" aria-hidden="true"><path d="M-.5-4.4C-2.6-3.2-3.1 1.2-2.4 3.3-1.8 4.6-.4 4.4-.3 2.8-.2.6-.1-2.6-.5-4.4ZM.5-4.4C2.6-3.2 3.1 1.2 2.4 3.3 1.8 4.6.4 4.4.3 2.8.2.6.1-2.6.5-4.4Z" fill="currentColor"/></svg>
+    </div>
+    {%- if cookie_consent_message != blank -%}
+      <p class="m-cookie-banner__message sa-cookie__text">
+        {{ cookie_consent_message }}
+        {%- if cookie_consent_learnmore != blank %}
+          <a class="m-cookie-banner__learn-more sa-cookie__more" href="{{ cookie_consent_learnmore_link | default: '#' }}" data-no-transition>{{ cookie_consent_learnmore }}</a>
+        {%- endif -%}
+      </p>
+    {%- endif -%}
+  </div>
+  <div class="m-cookie-banner__buttons sa-cookie__buttons">
+    {% if cookie_consent_decline != blank %}
+      <button type="button" class="cookie-action--decline sa-cookie__btn sa-cookie__btn--ghost" onclick="handleDecline()">{{ cookie_consent_decline }}</button>
+    {% endif %}
+    {% if cookie_consent_allow != blank %}
+      <button type="button" class="cookie-action--accept sa-cookie__btn sa-cookie__btn--solid" onclick="handleAccept()"><span>{{ cookie_consent_allow }}</span></button>
+    {% endif %}
+  </div>
+</div>
+<script>
+  function getBannerEl() {
+      return document.getElementById('m-cookie-banner');
+    }
+
+    function hideBanner(res) {
+      getBannerEl().classList.remove('show')
+      setTimeout(() => {
+          getBannerEl().style.display = 'none';
+      }, 650)
+    }
+
+    function showBanner() {
+     getBannerEl().style.display = 'flex';
+     setTimeout(() => {
+          getBannerEl().classList.add('show')
+     }, 900)
+    }
+
+    function handleAccept(e) {
+      window.Shopify.customerPrivacy.setTrackingConsent(true, hideBanner);
+
+      document.addEventListener('trackingConsentAccepted',function() {
+        console.log('trackingConsentAccepted event fired');
+      });
+    }
+
+    function handleDecline() {
+      window.Shopify.customerPrivacy.setTrackingConsent(false, hideBanner);
+    }
+
+    function initCookieBanner() {
+      const userCanBeTracked = window.Shopify.customerPrivacy.userCanBeTracked();
+      const userTrackingConsent = window.Shopify.customerPrivacy.getTrackingConsent();
+
+      if(!userCanBeTracked && userTrackingConsent === 'no_interaction') {
+        showBanner();
+      }
+    }
+
+    window.Shopify.loadFeatures([
+      {
+        name: 'consent-tracking-api',
+        version: '0.1',
+      }
+    ],
+    function(error) {
+      if (error) {
+        throw error;
+      }
+
+      initCookieBanner();
+    });
+</script>
+{% endif %}

@@ -1,0 +1,78 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "sa_footer": {
+      "type": "sa-footer",
+      "blocks": {
+        "mail": {
+          "type": "contact",
+          "settings": {
+            "icon": "mail",
+            "label": "inquiries@scentarchives.co",
+            "url": ""
+          }
+        },
+        "ig": {
+          "type": "contact",
+          "settings": {
+            "icon": "instagram",
+            "label": "@scentarchives",
+            "url": "https://www.instagram.com/scentarchives"
+          }
+        }
+      },
+      "block_order": [
+        "mail",
+        "ig"
+      ],
+      "settings": {
+        "bg_color": "#b49c6f",
+        "show_texture": true,
+        "texture": "shopify://shop_images/Rectangle_18.png",
+        "texture_mobile": "shopify://shop_images/Footer.png",
+        "texture_strength": 45,
+        "text_color": "#342209",
+        "logo_width": 221,
+        "logo_width_mobile": 150,
+        "tagline": "Modern perfumery,\nAbu Dhabi, UAE.",
+        "explore_title": "Explore",
+        "explore_menu": "mobile-copy",
+        "contact_title": "Contact us",
+        "copyright": "© [year] Scent Archives.",
+        "rights": "All rights reserved.",
+        "wordmark": "Scent Archives",
+        "wordmark_size": 443,
+        "wordmark_width": 1753,
+        "wordmark_gap": 40,
+        "wordmark_baseline": 1,
+        "wordmark_size_mobile": 77,
+        "wordmark_width_mobile": 305,
+        "wordmark_gap_mobile": 14,
+        "wordmark_baseline_mobile": 1,
+        "wordmark_align_mobile": "left",
+        "full_width": false,
+        "max_width": 1920,
+        "padding_top": 80,
+        "padding_x": 59,
+        "column_gap": 199,
+        "rule_gap": 40,
+        "padding_top_mobile": 60,
+        "padding_x_mobile": 24,
+        "rule_gap_mobile": 30
+      }
+    }
+  },
+  "order": [
+    "sa_footer"
+  ]
+}

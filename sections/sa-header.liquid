@@ -1,0 +1,583 @@
+{%- comment -%}
+  Scent Archives — Header
+  Transparent overlay header (logo centre, links left/right, bag count),
+  hide-on-scroll, solid state, dropdowns, full-screen mobile menu.
+{%- endcomment -%}
+{{ 'sa-header.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-header.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign transparent = false
+  case s.transparent_mode
+    when 'home'
+      if template.name == 'index'
+        assign transparent = true
+      endif
+    when 'all'
+      assign transparent = true
+  endcase
+
+  assign bp = s.mobile_breakpoint | plus: 0
+  assign bp_max = bp | minus: 1
+
+  assign count = cart.item_count
+  assign count_text = count | append: ''
+  if s.pad_count and count < 10
+    assign count_text = '0' | append: count
+  endif
+
+-%}
+
+{%- style -%}
+  #sa-header-{{ section.id }} {
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --sa-h-text: {{ s.text_color }};
+    --sa-h-text-solid: {{ s.solid_text_color }};
+    --sa-h-bg: {{ s.solid_bg }};
+    --sa-h-dropdown-bg: {{ s.dropdown_bg }};
+    --sa-h-pad-x: {{ s.padding_x }}px;
+    --sa-h-pad-y: {{ s.padding_y }}px;
+    --sa-h-gap: {{ s.nav_gap }}px;
+    --sa-h-font-size: {{ s.nav_font_size }}px;
+    --sa-h-ls: {{ s.nav_letter_spacing }}px;
+    --sa-h-logo-w: {{ s.logo_width }}px;
+    --sa-h-logo-scale: {{ s.scrolled_logo_scale | divided_by: 100.0 }};
+    --sa-h-bag-size: {{ s.nav_font_size }}px;
+    --sa-h-bag-ls: {{ s.nav_letter_spacing }}px;
+    --sa-menu-bg: {{ s.menu_bg }};
+    --sa-menu-text: {{ s.menu_text }};
+    --sa-menu-link-size: {{ s.menu_link_size }}px;
+  }
+  @media (max-width: {{ bp_max }}px) {
+    #sa-header-{{ section.id }} {
+      --sa-h-pad-x: {{ s.padding_x_mobile }}px;
+      --sa-h-pad-y: {{ s.padding_y_mobile }}px;
+      --sa-h-logo-w: {{ s.logo_width_mobile }}px;
+      --sa-h-bag-size: {{ s.bag_font_size_mobile }}px;
+      --sa-h-bag-ls: {{ s.bag_letter_spacing_mobile }}px;
+    }
+    #sa-header-{{ section.id }} .sa-header__nav { display: none; }
+    #sa-header-{{ section.id }} .sa-header__burger { display: inline-flex; }
+    #sa-header-{{ section.id }} .sa-header__bag { line-height: 17px; }
+  }
+  @media (min-width: {{ bp }}px) {
+    #sa-header-{{ section.id }} .sa-menu { display: none; }
+  }
+{%- endstyle -%}
+
+<sa-header
+  id="sa-header-{{ section.id }}"
+  class="sa-header{% if transparent %} sa-header--transparent{% else %} sa-header--solid{% endif %}{% if s.uppercase %} sa-header--upper{% endif %}{% if s.backdrop_blur %} sa-header--blur{% endif %}{% if s.scrolled_border %} sa-header--border{% endif %}"
+  data-sticky="{{ s.sticky }}"
+  data-pad="{{ s.pad_count }}"
+  data-breakpoint="{{ bp }}"
+>
+  <header class="sa-header__bar">
+    <div class="sa-header__inner">
+      <div class="sa-header__side sa-header__side--left">
+        <button
+          type="button"
+          class="sa-header__burger"
+          aria-label="Menu"
+          aria-expanded="false"
+          aria-controls="SaMenu-{{ section.id }}"
+          data-sa-h-intro
+        >
+          <span class="sa-header__burger-line"></span>
+          <span class="sa-header__burger-line"></span>
+        </button>
+
+        <nav class="sa-header__nav" aria-label="Primary">
+          <ul class="sa-nav" role="list">
+            {%- for link in s.left_menu.links -%}
+              {% render 'sa-header-nav-item', link: link %}
+            {%- endfor -%}
+          </ul>
+        </nav>
+      </div>
+
+      <a href="{{ routes.root_url }}" class="sa-header__logo" data-sa-h-intro data-cursor>
+        {%- if s.logo_image != blank -%}
+          {{
+            s.logo_image
+            | image_url: width: 600
+            | image_tag:
+              class: 'sa-header__logo-img',
+              widths: '200,300,400,600',
+              sizes: '(max-width: 767px) 120px, 240px',
+              alt: shop.name,
+              loading: 'eager'
+          }}
+        {%- else -%}
+          {% render 'sa-logo-seal', uid: section.id, class: 'sa-header__logo-svg' %}
+        {%- endif -%}
+        <span class="sa-visually-hidden">{{ shop.name }}</span>
+      </a>
+
+      <div class="sa-header__side sa-header__side--right">
+        <nav class="sa-header__nav" aria-label="Secondary">
+          <ul class="sa-nav" role="list">
+            {%- for link in s.right_menu.links -%}
+              {% render 'sa-header-nav-item', link: link, align: 'right' %}
+            {%- endfor -%}
+          </ul>
+        </nav>
+
+        {%- if s.show_bag -%}
+          <a
+            href="{{ routes.cart_url }}"
+            class="sa-header__bag sa-line"
+            data-sa-bag
+            data-sa-h-intro
+            aria-label="{{ s.bag_label | escape }} ({{ count }})"
+          >
+            <span>{{ s.bag_label }}</span>
+            <span class="sa-header__bag-count">(<span class="sa-header__bag-num" data-sa-cart-count>{{ count_text }}</span>)</span>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </header>
+
+  {%- unless transparent -%}
+    {%- if s.sticky != 'none' -%}
+      <div class="sa-header__spacer" aria-hidden="true"></div>
+    {%- endif -%}
+  {%- endunless -%}
+
+  <div class="sa-menu" id="SaMenu-{{ section.id }}" aria-hidden="true" inert data-lenis-prevent>
+    <div class="sa-menu__inner">
+      <nav class="sa-menu__nav" aria-label="Mobile">
+        <ul class="sa-menu__list" role="list">
+          {%- liquid
+            assign i = 0
+            if s.mobile_menu != blank
+              assign m_lists = 'mobile'
+            else
+              assign m_lists = 'left,right'
+            endif
+            assign m_lists = m_lists | split: ','
+          -%}
+          {%- for which in m_lists -%}
+            {%- case which -%}
+              {%- when 'mobile' -%}{%- assign menu_links = s.mobile_menu.links -%}
+              {%- when 'left' -%}{%- assign menu_links = s.left_menu.links -%}
+              {%- else -%}{%- assign menu_links = s.right_menu.links -%}
+            {%- endcase -%}
+            {%- for link in menu_links -%}
+              {%- assign i = i | plus: 1 -%}
+              <li class="sa-menu__item" style="--i: {{ i }};">
+                {%- if link.links.size > 0 -%}
+                  <details class="sa-menu__group">
+                    <summary class="sa-menu__link">
+                      <span class="sa-menu__mask"><span class="sa-menu__link-inner">{{ link.title }}</span></span>
+                      <span class="sa-menu__plus" aria-hidden="true"></span>
+                    </summary>
+                    <ul class="sa-menu__sub" role="list">
+                      {%- if link.url != blank and link.url != '#' -%}
+                        <li><a href="{{ link.url }}" class="sa-menu__sublink">{{ s.menu_view_all | default: 'View all' }}</a></li>
+                      {%- endif -%}
+                      {%- for child in link.links -%}
+                        <li><a href="{{ child.url }}" class="sa-menu__sublink"{% if child.current %} aria-current="page"{% endif %}>{{ child.title }}</a></li>
+                      {%- endfor -%}
+                    </ul>
+                  </details>
+                {%- else -%}
+                  <a href="{{ link.url }}" class="sa-menu__link"{% if link.current %} aria-current="page"{% endif %}>
+                    <span class="sa-menu__mask"><span class="sa-menu__link-inner">{{ link.title }}</span></span>
+                  </a>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          {%- endfor -%}
+        </ul>
+      </nav>
+
+      <div class="sa-menu__footer" style="--i: {{ i | plus: 1 }};">
+        {%- if s.menu_footer_text != blank -%}
+          <div class="sa-menu__note">{{ s.menu_footer_text }}</div>
+        {%- endif -%}
+        {%- if s.menu_script_text != blank -%}
+          <p class="sa-menu__script" aria-hidden="true">{{ s.menu_script_text }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</sa-header>
+
+{% schema %}
+{
+  "name": "SA · Header",
+  "class": "sa-section-header",
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Menus"
+    },
+    {
+      "type": "link_list",
+      "id": "left_menu",
+      "label": "Left menu",
+      "default": "main-menu",
+      "info": "Nested menu items become dropdowns."
+    },
+    {
+      "type": "link_list",
+      "id": "right_menu",
+      "label": "Right menu"
+    },
+    {
+      "type": "link_list",
+      "id": "mobile_menu",
+      "label": "Mobile menu",
+      "info": "Leave empty to combine the left and right menus."
+    },
+    {
+      "type": "header",
+      "content": "Container"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max width",
+      "min": 960,
+      "max": 2560,
+      "step": 20,
+      "unit": "px",
+      "default": 1920
+    },
+    {
+      "type": "header",
+      "content": "Behaviour"
+    },
+    {
+      "type": "select",
+      "id": "sticky",
+      "label": "Sticky header",
+      "default": "scroll_up",
+      "options": [
+        {
+          "value": "scroll_up",
+          "label": "Show on scroll up"
+        },
+        {
+          "value": "always",
+          "label": "Always visible"
+        },
+        {
+          "value": "none",
+          "label": "Not sticky"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "transparent_mode",
+      "label": "Transparent over first section",
+      "default": "home",
+      "options": [
+        {
+          "value": "home",
+          "label": "Homepage only"
+        },
+        {
+          "value": "all",
+          "label": "All pages"
+        },
+        {
+          "value": "none",
+          "label": "Never"
+        }
+      ],
+      "info": "Transparent header overlays the first section (e.g. the SA · Hero)."
+    },
+    {
+      "type": "select",
+      "id": "mobile_breakpoint",
+      "label": "Switch to mobile menu below",
+      "default": "768",
+      "options": [
+        {
+          "value": "768",
+          "label": "768px (phones)"
+        },
+        {
+          "value": "1024",
+          "label": "1024px (tablets)"
+        },
+        {
+          "value": "1200",
+          "label": "1200px (small laptops)"
+        }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text (transparent state)",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "solid_bg",
+      "label": "Background (scrolled / solid)",
+      "default": "#3B2A1E"
+    },
+    {
+      "type": "color",
+      "id": "solid_text_color",
+      "label": "Text (scrolled / solid)",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_bg",
+      "label": "Dropdown background",
+      "default": "#3B2A1E"
+    },
+    {
+      "type": "checkbox",
+      "id": "backdrop_blur",
+      "label": "Blur background when scrolled",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "scrolled_border",
+      "label": "Hairline border when scrolled",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo_image",
+      "label": "Custom logo image",
+      "info": "Leave empty to use the Scent Archives seal (SVG)."
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo width (desktop)",
+      "min": 60,
+      "max": 240,
+      "step": 2,
+      "unit": "px",
+      "default": 140
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "label": "Logo width (mobile)",
+      "min": 40,
+      "max": 180,
+      "step": 2,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "scrolled_logo_scale",
+      "label": "Logo size when scrolled",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 75
+    },
+    {
+      "type": "header",
+      "content": "Navigation text"
+    },
+    {
+      "type": "range",
+      "id": "nav_font_size",
+      "label": "Font size (desktop)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "nav_letter_spacing",
+      "label": "Letter spacing (desktop)",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0.5
+    },
+    {
+      "type": "range",
+      "id": "nav_gap",
+      "label": "Gap between links",
+      "min": 8,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "checkbox",
+      "id": "uppercase",
+      "label": "Uppercase links",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Bag"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bag",
+      "label": "Show bag",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "bag_label",
+      "label": "Bag label",
+      "default": "Bag"
+    },
+    {
+      "type": "checkbox",
+      "id": "pad_count",
+      "label": "Show count with two digits (01)",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "bag_font_size_mobile",
+      "label": "Bag font size (mobile)",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "bag_letter_spacing_mobile",
+      "label": "Bag letter spacing (mobile)",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Side padding (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Vertical padding (desktop)",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "padding_x_mobile",
+      "label": "Side padding (mobile)",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_y_mobile",
+      "label": "Vertical padding (mobile)",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Mobile menu"
+    },
+    {
+      "type": "color",
+      "id": "menu_bg",
+      "label": "Background",
+      "default": "#3A1E2D"
+    },
+    {
+      "type": "color",
+      "id": "menu_text",
+      "label": "Text",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "range",
+      "id": "menu_link_size",
+      "label": "Link size",
+      "min": 18,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "text",
+      "id": "menu_view_all",
+      "label": "Submenu 'View all' label",
+      "default": "View all"
+    },
+    {
+      "type": "richtext",
+      "id": "menu_footer_text",
+      "label": "Footer text",
+      "default": "<p>Abu Dhabi, United Arab Emirates</p>"
+    },
+    {
+      "type": "text",
+      "id": "menu_script_text",
+      "label": "Script signature",
+      "default": "Scent Archives"
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Header"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,99 @@
+{%- comment -%}
+  Scent Archives — global head: brand fonts, tokens, motion libraries.
+  Rendered from layout/theme.liquid.
+{%- endcomment -%}
+{%- liquid
+  assign sa_script_url = settings.sa_script_font_url | strip
+  assign sa_script_name = settings.sa_script_font_name | strip | default: 'Bickham Script Pro'
+  assign sa_motion = settings.sa_motion_enabled
+  if settings.sa_motion_enabled == nil
+    assign sa_motion = true
+  endif
+
+  assign sa_families = ''
+  if settings.sa_load_arimo != false
+    assign sa_families = 'family=Arimo:wght@400;700'
+  endif
+  if settings.sa_script_fallback != false
+    if sa_families != ''
+      assign sa_families = sa_families | append: '&'
+    endif
+    assign sa_families = sa_families | append: 'family=Pinyon+Script'
+  endif
+-%}
+
+{%- if sa_families != '' -%}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?{{ sa_families }}&display=swap">
+{%- endif -%}
+
+{%- if sa_script_url != blank -%}
+  {%- liquid
+    assign sa_script_fmt = 'opentype'
+    if sa_script_url contains '.woff2'
+      assign sa_script_fmt = 'woff2'
+    elsif sa_script_url contains '.woff'
+      assign sa_script_fmt = 'woff'
+    elsif sa_script_url contains '.ttf'
+      assign sa_script_fmt = 'truetype'
+    endif
+  -%}
+  <link rel="preload" href="{{ sa_script_url }}" as="font" type="font/{{ sa_script_fmt | replace: 'opentype', 'otf' | replace: 'truetype', 'ttf' }}" crossorigin>
+{%- endif -%}
+
+<style>
+  {%- if sa_script_url != blank -%}
+  @font-face {
+    font-family: "{{ sa_script_name }}";
+    src: url("{{ sa_script_url }}") format("{{ sa_script_fmt }}");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  {%- endif -%}
+  :root {
+    --sa-beige: {{ settings.sa_color_beige | default: '#E5E3D7' }};
+    --sa-ink: {{ settings.sa_color_ink | default: '#2A211B' }};
+    --sa-cocoa: {{ settings.sa_color_cocoa | default: '#3B2A1E' }};
+    --sa-plum: {{ settings.sa_color_plum | default: '#3A1E2D' }};
+    --sa-font-script: "{{ sa_script_name }}", "Pinyon Script", "Snell Roundhand", cursive;
+    --sa-font-sans: Arimo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+</style>
+
+{{ 'sa-base.css' | asset_url | stylesheet_tag }}
+
+<script>
+  (function () {
+    var d = document.documentElement;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var enabled = {{ sa_motion | json }} && !reduced;
+    window.SA_CONFIG = {
+      enabled: enabled,
+      reduced: reduced,
+      smooth: {% if settings.sa_smooth_scroll == false %}false{% else %}true{% endif %},
+      cursor: {% if settings.sa_custom_cursor == false %}false{% else %}true{% endif %},
+      trail: {% if settings.sa_cursor_trail == false %}false{% else %}true{% endif %},
+      trailColor: '{{ settings.sa_trail_color | default: "#AF9667" }}'
+    };
+    {%- if settings.sa_page_transition != false and request.design_mode == false -%}
+    try { if (!reduced && sessionStorage.getItem('sa-pt') === '1') { sessionStorage.removeItem('sa-pt'); d.classList.add('sa-pt-in'); } } catch (e) {}
+    {%- endif -%}
+    if (enabled) {
+      d.classList.add('sa-motion', 'sa-preload');
+      /* Failsafe: never leave content hidden if scripts fail. */
+      setTimeout(function () { d.classList.remove('sa-preload'); }, 5000);
+    }
+  })();
+</script>
+
+{%- if sa_motion -%}
+  <script src="{{ 'gsap.min.js' | asset_url }}" defer></script>
+  <script src="{{ 'ScrollTrigger.min.js' | asset_url }}" defer></script>
+  <script src="{{ 'SplitText.min.js' | asset_url }}" defer></script>
+  {%- if settings.sa_smooth_scroll != false -%}
+    <script src="{{ 'lenis.min.js' | asset_url }}" defer></script>
+  {%- endif -%}
+{%- endif -%}
+<script src="{{ 'sa-motion.js' | asset_url }}" defer></script>

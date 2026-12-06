@@ -1,0 +1,9 @@
+# local / tooling
+.shopify/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+# reference media (not part of the theme)
+*.mp4
+*.mov

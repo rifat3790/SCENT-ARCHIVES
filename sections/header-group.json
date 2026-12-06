@@ -1,0 +1,59 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "sa-header": {
+      "type": "sa-header",
+      "settings": {
+        "left_menu": "left-menu",
+        "right_menu": "right-menu",
+        "mobile_menu": "mobile",
+        "full_width": false,
+        "max_width": 1920,
+        "sticky": "scroll_up",
+        "transparent_mode": "home",
+        "mobile_breakpoint": "768",
+        "text_color": "#e5e3d7",
+        "solid_bg": "#3b2a1e",
+        "solid_text_color": "#e5e3d7",
+        "dropdown_bg": "#3b2a1e",
+        "backdrop_blur": false,
+        "scrolled_border": false,
+        "logo_width": 140,
+        "logo_width_mobile": 96,
+        "scrolled_logo_scale": 75,
+        "nav_font_size": 16,
+        "nav_letter_spacing": 0.5,
+        "nav_gap": 40,
+        "uppercase": true,
+        "show_bag": true,
+        "bag_label": "Bag",
+        "pad_count": true,
+        "bag_font_size_mobile": 12,
+        "bag_letter_spacing_mobile": 1,
+        "padding_x": 60,
+        "padding_y": 18,
+        "padding_x_mobile": 20,
+        "padding_y_mobile": 12,
+        "menu_bg": "#3a1e2d",
+        "menu_text": "#e5e3d7",
+        "menu_link_size": 30,
+        "menu_view_all": "View all",
+        "menu_footer_text": "<p>Abu Dhabi, United Arab Emirates</p>",
+        "menu_script_text": "Scent Archives"
+      }
+    }
+  },
+  "order": [
+    "sa-header"
+  ]
+}

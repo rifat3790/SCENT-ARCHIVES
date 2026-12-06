@@ -1,0 +1,246 @@
+{%- comment -%}
+  Scent Archives — Footer (seal + tagline, Explore menu, contact, copyright row, giant script wordmark)
+{%- endcomment -%}
+{{ 'sa-footer.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-footer.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-ft-' | append: section.id
+  assign year = 'now' | date: '%Y'
+  assign copyright = s.copyright | replace: '[year]', year
+  assign explore = s.explore_menu
+-%}
+
+{%- style -%}
+  #{{ uid }} {
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --ft-bg: {{ s.bg_color }};
+    --ft-text: {{ s.text_color }};
+    --ft-label-m: {{ s.text_color | color_modify: 'alpha', 0.7 }};
+    --ft-rule: {{ s.text_color | color_modify: 'alpha', 0.2 }};
+    --ft-rule-m: {{ s.text_color | color_modify: 'alpha', 0.3 }};
+    --ft-pt: {{ s.padding_top }};
+    --ft-px: {{ s.padding_x }};
+    --ft-pt-m: {{ s.padding_top_mobile }}px;
+    --ft-px-m: {{ s.padding_x_mobile }}px;
+    --ft-logo: {{ s.logo_width }};
+    --ft-logo-m: {{ s.logo_width_mobile }};
+    --ft-col-gap: {{ s.column_gap }};
+    --ft-rule-gap: {{ s.rule_gap }};
+    --ft-rule-gap-m: {{ s.rule_gap_mobile }}px;
+    --ft-wm: {{ s.wordmark_size }};
+    --ft-wm-m: {{ s.wordmark_size_mobile }};
+    --ft-wm-w: {{ s.wordmark_width }};
+    --ft-wm-w-m: {{ s.wordmark_width_mobile }};
+    --ft-wm-area: 300;
+    --ft-wm-area-m: 70;
+    --ft-tex-o: {{ s.texture_strength | divided_by: 100.0 }};
+  }
+  {%- if s.texture != blank -%}
+    #{{ uid }} .sa-ft__tex { background: url("{{ s.texture | image_url: width: 2400 }}") center / cover no-repeat; }
+  {%- endif -%}
+  {%- if s.texture_mobile != blank -%}
+    @media (max-width: 1023px) {
+      #{{ uid }} .sa-ft__tex { background: url("{{ s.texture_mobile | image_url: width: 1200 }}") center / cover no-repeat; }
+    }
+  {%- endif -%}
+{%- endstyle -%}
+
+<sa-footer id="{{ uid }}" class="sa-ft sa-ft--wm-{{ s.wordmark_align_mobile }}" data-sa-section data-sa-trail="{{ s.text_color }}">
+  {%- if s.show_texture -%}
+    <div class="sa-ft__tex{% if s.texture == blank and s.texture_mobile == blank %} sa-ft__tex--built-in{% endif %}" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div class="sa-ft__inner">
+    <div class="sa-ft__top">
+      <div class="sa-ft__brand">
+        <a href="{{ routes.root_url }}" class="sa-ft__logo" aria-label="{{ shop.name | escape }}" data-ft-seal>
+          {%- if s.logo_image != blank -%}
+            {{ s.logo_image | image_url: width: 600 | image_tag: loading: 'lazy', class: 'sa-ft__logo-img', alt: shop.name, widths: '200, 300, 450, 600', sizes: '(min-width: 1024px) 12vw, 150px' }}
+          {%- else -%}
+            {% render 'sa-seal-lg', uid: uid, class: 'sa-ft__seal' %}
+          {%- endif -%}
+        </a>
+        {%- if s.tagline != blank -%}
+          <p class="sa-ft__tagline" data-sa-lines data-delay="0.15" data-stagger="0.07">{{ s.tagline | escape | newline_to_br }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="sa-ft__cols" data-sa-stagger data-stagger="0.05" data-delay="0.1">
+        {%- if explore.links.size > 0 -%}
+          <nav class="sa-ft__col sa-ft__col--explore" aria-label="{{ s.explore_title | default: explore.title | escape }}">
+            {%- if s.explore_title != blank -%}
+              <p class="sa-ft__label" data-sa-item>{{ s.explore_title | escape }}</p>
+            {%- endif -%}
+            <ul class="sa-ft__list" role="list">
+              {%- for link in explore.links -%}
+                <li data-sa-item>
+                  <a href="{{ link.url }}" class="sa-ft__link sa-line"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="sa-ft__col sa-ft__col--contact">
+            {%- if s.contact_title != blank -%}
+              <p class="sa-ft__label" data-sa-item>{{ s.contact_title | escape }}</p>
+            {%- endif -%}
+            <ul class="sa-ft__list sa-ft__list--contact" role="list">
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  assign b = block.settings
+                  assign href = b.url
+                  if b.icon == 'mail' and href == blank
+                    assign href = 'mailto:' | append: b.label
+                  elsif b.icon == 'phone' and href == blank
+                    assign href = 'tel:' | append: b.label
+                  endif
+                -%}
+                <li data-sa-item {{ block.shopify_attributes }}>
+                  {%- if href != blank -%}<a href="{{ href }}" class="sa-ft__contact"{% if b.icon == 'instagram' or b.icon == 'whatsapp' or b.icon == 'tiktok' or b.icon == 'link' %} target="_blank" rel="noopener"{% endif %}>{%- else -%}<span class="sa-ft__contact">{%- endif -%}
+                    {%- case b.icon -%}
+                      {%- when 'mail' -%}
+                        <svg class="sa-ft__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M3.4375 3.75H16.5625C17.4254 3.75 18.125 4.44956 18.125 5.3125V14.6875C18.125 15.5504 17.4254 16.25 16.5625 16.25H3.4375C2.57455 16.25 1.875 15.5504 1.875 14.6875V5.3125C1.875 4.44956 2.57455 3.75 3.4375 3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.375 6.25L10 10.625L15.625 6.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      {%- when 'instagram' -%}
+                        <svg class="sa-ft__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M10.006 7.4974C9.343 7.4974 8.70712 7.76079 8.23827 8.22963C7.76943 8.69847 7.50604 9.33435 7.50604 9.9974C7.50604 10.6604 7.76943 11.2963 8.23827 11.7652C8.70712 12.234 9.343 12.4974 10.006 12.4974C10.6691 12.4974 11.305 12.234 11.7738 11.7652C12.2426 11.2963 12.506 10.6604 12.506 9.9974C12.506 9.33435 12.2426 8.69847 11.7738 8.22963C11.305 7.76079 10.6691 7.4974 10.006 7.4974ZM10.006 5.83073C11.1111 5.83073 12.1709 6.26972 12.9523 7.05112C13.7337 7.83252 14.1727 8.89233 14.1727 9.9974C14.1727 11.1025 13.7337 12.1623 12.9523 12.9437C12.1709 13.7251 11.1111 14.1641 10.006 14.1641C8.90097 14.1641 7.84117 13.7251 7.05976 12.9437C6.27836 12.1623 5.83938 11.1025 5.83938 9.9974C5.83938 8.89233 6.27836 7.83252 7.05976 7.05112C7.84117 6.26972 8.90097 5.83073 10.006 5.83073ZM15.4227 5.6224C15.4227 5.89866 15.313 6.16361 15.1176 6.35897C14.9223 6.55432 14.6573 6.66406 14.381 6.66406C14.1048 6.66406 13.8398 6.55432 13.6445 6.35897C13.4491 6.16361 13.3394 5.89866 13.3394 5.6224C13.3394 5.34613 13.4491 5.08118 13.6445 4.88583C13.8398 4.69048 14.1048 4.58073 14.381 4.58073C14.6573 4.58073 14.9223 4.69048 15.1176 4.88583C15.313 5.08118 15.4227 5.34613 15.4227 5.6224ZM10.006 3.33073C7.94438 3.33073 7.60771 3.33656 6.64854 3.37906C5.99521 3.4099 5.55687 3.4974 5.15021 3.65573C4.80989 3.78068 4.50222 3.98095 4.25021 4.24156C3.98938 4.49356 3.78884 4.80122 3.66354 5.14156C3.50521 5.5499 3.41771 5.9874 3.38771 6.6399C3.34438 7.5599 3.33854 7.88156 3.33854 9.9974C3.33854 12.0599 3.34438 12.3957 3.38688 13.3549C3.41771 14.0074 3.50521 14.4466 3.66271 14.8524C3.80437 15.2149 3.97104 15.4757 4.24771 15.7524C4.52854 16.0324 4.78937 16.1999 5.14771 16.3382C5.55937 16.4974 5.99771 16.5857 6.64771 16.6157C7.56771 16.6591 7.88937 16.6641 10.0052 16.6641C12.0677 16.6641 12.4035 16.6582 13.3627 16.6157C14.0144 16.5849 14.4527 16.4974 14.8602 16.3399C15.2002 16.2143 15.5078 16.0141 15.7602 15.7541C16.041 15.4741 16.2085 15.2132 16.3469 14.8541C16.5052 14.4441 16.5935 14.0057 16.6235 13.3541C16.6669 12.4349 16.6719 12.1124 16.6719 9.9974C16.6719 7.93573 16.666 7.59906 16.6235 6.6399C16.5927 5.98823 16.5044 5.54823 16.3469 5.14156C16.2213 4.80158 16.0211 4.49405 15.761 4.24156C15.5092 3.9806 15.2015 3.78003 14.861 3.6549C14.4527 3.49656 14.0144 3.40906 13.3627 3.37906C12.4435 3.33573 12.1219 3.33073 10.0052 3.33073M10.0052 1.66406C12.2694 1.66406 12.5519 1.6724 13.441 1.71406C14.3277 1.75573 14.9327 1.8949 15.4635 2.10156C16.0135 2.31323 16.4769 2.5999 16.9402 3.0624C17.364 3.47898 17.6918 3.98289 17.901 4.53906C18.1069 5.0699 18.2469 5.6749 18.2885 6.5624C18.3277 7.45073 18.3385 7.73323 18.3385 9.9974C18.3385 12.2616 18.3302 12.5441 18.2885 13.4324C18.2469 14.3199 18.1069 14.9241 17.901 15.4557C17.6924 16.0122 17.3645 16.5162 16.9402 16.9324C16.5235 17.356 16.0196 17.6839 15.4635 17.8932C14.9327 18.0991 14.3277 18.2391 13.441 18.2807C12.5519 18.3199 12.2694 18.3307 10.0052 18.3307C7.74104 18.3307 7.45854 18.3224 6.56937 18.2807C5.68271 18.2391 5.07854 18.0991 4.54687 17.8932C3.99048 17.6845 3.48648 17.3565 3.07021 16.9324C2.6464 16.5159 2.31851 16.0119 2.10938 15.4557C1.90271 14.9249 1.76354 14.3199 1.72187 13.4324C1.68187 12.5441 1.67188 12.2616 1.67188 9.9974C1.67188 7.73323 1.68021 7.45073 1.72187 6.5624C1.76354 5.6749 1.90271 5.07073 2.10938 4.53906C2.31791 3.98255 2.64588 3.4785 3.07021 3.0624C3.4866 2.63842 3.99057 2.3105 4.54687 2.10156C5.07771 1.8949 5.68187 1.75573 6.56937 1.71406C7.45937 1.6749 7.74188 1.66406 10.006 1.66406" fill="currentColor"/></svg>
+                      {%- when 'phone' -%}
+                        <svg class="sa-ft__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M6.6 2.9 4.4 3.3c-.9.2-1.5 1-1.4 1.9.6 6 5.8 11.2 11.8 11.8.9.1 1.7-.5 1.9-1.4l.4-2.2c.1-.6-.2-1.2-.8-1.5l-2.4-1c-.5-.2-1.2-.1-1.6.4l-.9 1c-1.9-.9-3.4-2.4-4.3-4.3l1-.9c.5-.4.6-1.1.4-1.6l-1-2.4c-.3-.6-.9-.9-1.5-.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                      {%- when 'whatsapp' -%}
+                        <svg class="sa-ft__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M3.2 16.8 4.1 13.6A7.3 7.3 0 1 1 6.6 16Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.6 6.9c.2-.4.4-.4.7-.4h.4c.2 0 .3.1.4.3l.6 1.4c.1.2 0 .4-.1.6l-.4.5c.5 1 1.3 1.8 2.3 2.3l.5-.4c.2-.2.4-.2.6-.1l1.4.6c.2.1.3.2.3.4v.4c0 .3-.1.6-.4.8-.6.4-1.4.5-2.2.2-1.9-.7-3.4-2.2-4.1-4.1-.3-.8-.2-1.7.2-2.3Z" fill="currentColor"/></svg>
+                      {%- when 'location' -%}
+                        <svg class="sa-ft__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M10 17.5s5.6-5 5.6-9.3a5.6 5.6 0 1 0-11.2 0c0 4.3 5.6 9.3 5.6 9.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="10" cy="8.2" r="2" stroke="currentColor" stroke-width="1.5"/></svg>
+                      {%- when 'tiktok' -%}
+                        <svg class="sa-ft__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M11.2 2.8v9.6a2.8 2.8 0 1 1-2.8-2.8M11.2 2.8c.3 2.1 1.9 3.6 4 3.7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      {%- else -%}
+                        <svg class="sa-ft__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M8.3 11.7a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5l-.8.8M11.7 8.3a3.5 3.5 0 0 0-5 0l-2.5 2.5a3.5 3.5 0 0 0 5 5l.8-.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    {%- endcase -%}
+                    <span class="sa-line">{{ b.label | escape }}</span>
+                  {%- if href != blank -%}</a>{%- else -%}</span>{%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="sa-ft__rule" data-sa-line data-delay="0.2"></div>
+
+    <div class="sa-ft__bottom" data-sa-fade data-y="10" data-delay="0.3">
+      <p class="sa-ft__legal">{{ copyright | escape }}</p>
+      {%- if s.rights != blank -%}<p class="sa-ft__legal">{{ s.rights | escape }}</p>{%- endif -%}
+    </div>
+
+    {%- if s.wordmark != blank -%}
+      <div class="sa-ft__wm-clip" aria-hidden="true" data-ft-clip data-base="{{ s.wordmark_baseline }}" data-base-m="{{ s.wordmark_baseline_mobile }}" data-gap="{{ s.wordmark_gap }}" data-gap-m="{{ s.wordmark_gap_mobile }}" data-size="{{ s.wordmark_size }}" data-size-m="{{ s.wordmark_size_mobile }}">
+        <div class="sa-ft__wm-move" data-ft-wm>
+          <p class="sa-ft__wm"><span data-sa-script data-delay="0.25">{{ s.wordmark | escape }}</span></p>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</sa-footer>
+
+{%- comment -%} theme-check-disable ExcessiveSettingsCount {%- endcomment -%}
+{% schema %}
+{
+  "name": "SA · Footer",
+  "class": "sa-section-footer",
+  "enabled_on": { "groups": ["footer"] },
+  "max_blocks": 6,
+  "settings": [
+    { "type": "header", "content": "Background" },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#B49C6F" },
+    { "type": "checkbox", "id": "show_texture", "label": "Show texture", "default": true },
+    { "type": "image_picker", "id": "texture", "label": "Texture image (desktop)", "info": "Empty = built-in grain texture." },
+    { "type": "image_picker", "id": "texture_mobile", "label": "Texture image (mobile)" },
+    { "type": "range", "id": "texture_strength", "label": "Texture strength", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 45 },
+
+    { "type": "header", "content": "Brand" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#342209" },
+    { "type": "image_picker", "id": "logo_image", "label": "Custom logo (optional)", "info": "Empty = built-in animated seal." },
+    { "type": "range", "id": "logo_width", "label": "Logo width (desktop, at 1920px)", "min": 101, "max": 401, "step": 3, "unit": "px", "default": 221 },
+    { "type": "range", "id": "logo_width_mobile", "label": "Logo width (mobile)", "min": 80, "max": 280, "step": 2, "unit": "px", "default": 150 },
+    { "type": "textarea", "id": "tagline", "label": "Tagline", "default": "Modern perfumery,\nAbu Dhabi, UAE.", "info": "Use a new line where the mobile line should break. Desktop wraps to the Figma width." },
+
+    { "type": "header", "content": "Explore" },
+    { "type": "text", "id": "explore_title", "label": "Heading", "default": "Explore" },
+    { "type": "link_list", "id": "explore_menu", "label": "Menu", "default": "footer" },
+
+    { "type": "header", "content": "Contact" },
+    { "type": "text", "id": "contact_title", "label": "Heading", "default": "Contact us" },
+    { "type": "paragraph", "content": "Add contact rows as blocks (email, Instagram, phone…)." },
+
+    { "type": "header", "content": "Bottom row" },
+    { "type": "text", "id": "copyright", "label": "Copyright", "default": "© [year] Scent Archives.", "info": "[year] becomes the current year." },
+    { "type": "text", "id": "rights", "label": "Right text", "default": "All rights reserved." },
+
+    { "type": "header", "content": "Wordmark" },
+    { "type": "text", "id": "wordmark", "label": "Script wordmark", "default": "Scent Archives" },
+    { "type": "range", "id": "wordmark_size", "label": "Size (desktop, at 1920px)", "min": 103, "max": 603, "step": 5, "unit": "px", "default": 443 },
+    { "type": "range", "id": "wordmark_width", "label": "Width (desktop, at 1920px)", "min": 803, "max": 1803, "step": 10, "unit": "px", "default": 1753 },
+    { "type": "range", "id": "wordmark_gap", "label": "Gap above the letters (desktop, at 1920px)", "min": 0, "max": 150, "step": 2, "unit": "px", "default": 40, "info": "Space between the copyright row and the tallest letter." },
+    { "type": "range", "id": "wordmark_baseline", "label": "Letters hidden under the bottom edge (desktop)", "min": -10, "max": 40, "step": 1, "unit": "%", "default": 1, "info": "% of the letter size. 0 = letters stand on the bottom edge. Higher = sunk deeper (Figma)." },
+    { "type": "range", "id": "wordmark_size_mobile", "label": "Size (mobile)", "min": 40, "max": 140, "step": 1, "unit": "px", "default": 77 },
+    { "type": "range", "id": "wordmark_width_mobile", "label": "Max width (mobile, at 390px)", "min": 242, "max": 342, "step": 1, "unit": "px", "default": 305 },
+    { "type": "range", "id": "wordmark_gap_mobile", "label": "Gap above the letters (mobile, at 390px)", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 14 },
+    { "type": "range", "id": "wordmark_baseline_mobile", "label": "Letters hidden under the bottom edge (mobile)", "min": -10, "max": 40, "step": 1, "unit": "%", "default": 1 },
+    {
+      "type": "select", "id": "wordmark_align_mobile", "label": "Alignment (mobile)", "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ]
+    },
+
+    { "type": "header", "content": "Container" },
+    { "type": "checkbox", "id": "full_width", "label": "Full width content", "default": false },
+    { "type": "range", "id": "max_width", "label": "Content max width", "min": 960, "max": 2560, "step": 20, "unit": "px", "default": 1920 },
+
+    { "type": "header", "content": "Spacing — desktop (at 1920px)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_x", "label": "Side padding", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 59 },
+    { "type": "range", "id": "column_gap", "label": "Explore ↔ contact gap", "min": 49, "max": 349, "step": 3, "unit": "px", "default": 199 },
+    { "type": "range", "id": "rule_gap", "label": "Gap above / below the line", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40 },
+
+    { "type": "header", "content": "Spacing — mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 60 },
+    { "type": "range", "id": "padding_x_mobile", "label": "Side padding", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "rule_gap_mobile", "label": "Gap above / below the line", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 30 }
+  ],
+  "blocks": [
+    {
+      "type": "contact",
+      "name": "Contact row",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "mail",
+          "options": [
+            { "value": "mail", "label": "Email" },
+            { "value": "instagram", "label": "Instagram" },
+            { "value": "phone", "label": "Phone" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "tiktok", "label": "TikTok" },
+            { "value": "location", "label": "Location" },
+            { "value": "link", "label": "Link" }
+          ]
+        },
+        { "type": "text", "id": "label", "label": "Text", "default": "inquiries@scentarchives.co" },
+        { "type": "url", "id": "url", "label": "Link", "info": "Email / phone link automatically when empty." }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Footer",
+      "blocks": [
+        { "type": "contact", "settings": { "icon": "mail", "label": "inquiries@scentarchives.co" } },
+        { "type": "contact", "settings": { "icon": "instagram", "label": "@scentarchives", "url": "https://www.instagram.com/scentarchives" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

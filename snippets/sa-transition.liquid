@@ -1,0 +1,111 @@
+{%- comment -%}
+  Scent Archives — page transition curtain (plum, curved edge, seal + walking hoof prints).
+  Leave: curtain rises from the bottom (~0.38s) then the browser navigates.
+  Enter: the new page starts covered (flag set in sa-head) and the curtain lifts away.
+  Also prefetches internal pages on hover / touch so navigation feels instant.
+{%- endcomment -%}
+{%- if settings.sa_page_transition != false and request.design_mode == false -%}
+<div class="sa-pt" aria-hidden="true">
+  <div class="sa-pt__panel">
+    <div class="sa-pt__mark">
+      {% render 'sa-logo-seal', uid: 'pt', class: 'sa-pt__seal' %}
+      <div class="sa-pt__steps">
+        <i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </div>
+  </div>
+</div>
+<style>
+  .sa-pt { position: fixed; inset: 0; z-index: 2147483600; pointer-events: none; overflow: hidden; }
+  .sa-pt__panel {
+    position: absolute; left: -10%; right: -10%; top: 0; height: 100%;
+    background: #30172C; color: #E5E3D7;
+    display: grid; place-items: center;
+    transform: translate3d(0, 110%, 0);
+    border-radius: 50% 50% 0 0 / 14vh 14vh 0 0;
+    will-change: transform;
+  }
+  .sa-pt__mark { display: flex; flex-direction: column; align-items: center; gap: 22px; opacity: 0; }
+  .sa-pt__seal { width: 120px; height: auto; display: block; }
+  .sa-pt__steps { display: flex; gap: 9px; }
+  .sa-pt__steps i {
+    width: 7px; height: 10px; border-radius: 60% 60% 45% 45%; background: #AF9667; opacity: .15;
+    animation: sa-pt-step 1.2s infinite ease-in-out;
+  }
+  .sa-pt__steps i:nth-child(odd) { transform: translateY(-4px) rotate(-8deg); }
+  .sa-pt__steps i:nth-child(even) { transform: translateY(4px) rotate(8deg); }
+  .sa-pt__steps i:nth-child(2) { animation-delay: .12s; } .sa-pt__steps i:nth-child(3) { animation-delay: .24s; }
+  .sa-pt__steps i:nth-child(4) { animation-delay: .36s; } .sa-pt__steps i:nth-child(5) { animation-delay: .48s; }
+  .sa-pt__steps i:nth-child(6) { animation-delay: .6s; }
+  @keyframes sa-pt-step { 0%, 100% { opacity: .15; } 30% { opacity: 1; } }
+
+  /* leaving */
+  .sa-pt.is-leaving { pointer-events: auto; }
+  .sa-pt.is-leaving .sa-pt__panel {
+    transform: translate3d(0, 0, 0); border-radius: 0;
+    transition: transform .42s cubic-bezier(.76, 0, .24, 1), border-radius .42s cubic-bezier(.76, 0, .24, 1);
+  }
+  .sa-pt.is-leaving .sa-pt__mark { opacity: 1; transition: opacity .25s .2s; }
+
+  /* entering: start covered, lift away with a curved trailing edge */
+  html.sa-pt-in .sa-pt__panel { transform: translate3d(0, 0, 0); border-radius: 0; animation: sa-pt-lift .62s .06s cubic-bezier(.16, 1, .3, 1) forwards; }
+  html.sa-pt-in .sa-pt__mark { opacity: 1; animation: sa-pt-fade .22s forwards; }
+  @keyframes sa-pt-lift {
+    0% { transform: translate3d(0, 0, 0); border-radius: 0; }
+    100% { transform: translate3d(0, -110%, 0); border-radius: 0 0 50% 50% / 0 0 14vh 14vh; }
+  }
+  @keyframes sa-pt-fade { to { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sa-pt { display: none; } }
+</style>
+<script>
+  (function () {
+    var pt = document.currentScript.previousElementSibling.previousElementSibling;
+    var html = document.documentElement;
+    var KEY = 'sa-pt';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (html.classList.contains('sa-pt-in')) {
+      setTimeout(function () { html.classList.remove('sa-pt-in'); }, 900);
+    }
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) { pt.classList.remove('is-leaving'); html.classList.remove('sa-pt-in'); }
+    });
+
+    var origin = location.origin;
+    var skip = /\/(cart\/(add|change|clear|update)|checkout|account\/logout|challenge)|\.(pdf|zip|jpe?g|png|webp|mp4)(\?|$)/i;
+    var linkOf = function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a || a.target && a.target !== '_self' || a.hasAttribute('download') || a.hasAttribute('data-no-transition')) return null;
+      var href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(mailto|tel|javascript|sms):/i.test(href)) return null;
+      var url;
+      try { url = new URL(a.href, location.href); } catch (err) { return null; }
+      if (url.origin !== origin || skip.test(url.pathname)) return null;
+      if (url.pathname === location.pathname && url.search === location.search) return null; /* same page / hash */
+      return url;
+    };
+
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var url = linkOf(e);
+      if (!url) return;
+      e.preventDefault();
+      try { sessionStorage.setItem(KEY, '1'); } catch (err) {}
+      pt.classList.add('is-leaving');
+      setTimeout(function () { location.href = url.href; }, 380);
+    });
+
+    /* Prefetch on intent: hover (desktop) / touchstart (mobile). */
+    var done = {};
+    var prefetch = function (e) {
+      var url = linkOf(e);
+      if (!url || done[url.href]) return;
+      done[url.href] = 1;
+      var l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = url.href; l.as = 'document';
+      document.head.appendChild(l);
+    };
+    document.addEventListener('mouseover', prefetch, { passive: true });
+    document.addEventListener('touchstart', prefetch, { passive: true });
+  })();
+</script>
+{%- endif -%}

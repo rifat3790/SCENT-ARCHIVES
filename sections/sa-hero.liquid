@@ -1,0 +1,864 @@
+{%- comment -%}
+  Scent Archives — Hero
+  Full-screen hero with WebGL "scent mist" image shader, handwriting title
+  reveal, line reveals, corner frame, scroll cue, scroll + pointer parallax.
+{%- endcomment -%}
+{{ 'sa-hero.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-hero.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign img = s.image
+  assign img_m = s.image_mobile
+
+  assign fx = 0.5
+  assign fy = 0.5
+  if img != blank and img.presentation.focal_point != blank
+    assign fx = img.presentation.focal_point.x | divided_by: 100.0
+    assign fy = img.presentation.focal_point.y | divided_by: 100.0
+  endif
+  assign fxm = fx
+  assign fym = fy
+  if img_m != blank and img_m.presentation.focal_point != blank
+    assign fxm = img_m.presentation.focal_point.x | divided_by: 100.0
+    assign fym = img_m.presentation.focal_point.y | divided_by: 100.0
+  endif
+
+  assign sub_ls_em = s.subtitle_letter_spacing | divided_by: s.subtitle_size
+  assign sub_ls_m_em = s.subtitle_letter_spacing_mobile | divided_by: s.subtitle_size_mobile
+  assign btn_ls_em = s.button_letter_spacing | divided_by: s.button_size
+  assign btn_ls_m_em = s.button_letter_spacing_mobile | divided_by: s.button_size_mobile
+  assign title_tag = s.title_tag | default: 'h1'
+-%}
+
+{%- style -%}
+  #sa-hero-{{ section.id }} {
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --h-pt: {{ s.padding_top }}px;
+    --h-pb: {{ s.padding_bottom }}px;
+    --h-text: {{ s.text_color }};
+    --h-reveal: {{ s.reveal_color }};
+    --h-overlay: {{ s.overlay_color }};
+    --h-overlay-o: {{ s.overlay_opacity | divided_by: 100.0 }};
+    --h-height: {% if s.height == 'custom' %}{{ s.height_custom }}px{% else %}100vh{% endif %};
+    --h-height-s: {% if s.height == 'custom' %}{{ s.height_custom }}px{% else %}100svh{% endif %};
+    --t-d: {{ s.title_size }};
+    --t-m: {{ s.title_size_mobile }};
+    --s-d: {{ s.subtitle_size }};
+    --s-m: {{ s.subtitle_size_mobile }};
+    --s-lh: {{ s.subtitle_line_height | divided_by: 100.0 }};
+    --s-ls: {{ sub_ls_em }}em;
+    --s-mw: {{ s.subtitle_max_width }};
+    --g1: {{ s.gap_title }};
+    --g2: {{ s.gap_button }};
+    --b-size: {{ s.button_size }}px;
+    --b-weight: {{ s.button_weight }};
+    --b-ls: {{ btn_ls_em }}em;
+    --b-lh: 19px;
+    --c-size: {{ s.corner_size }}px;
+    --c-x: {{ s.corner_inset_x }}px;
+    --c-top: {{ s.corner_inset_top }}px;
+    --c-bottom: {{ s.corner_inset_bottom }}px;
+    --c-o: {{ s.corner_opacity | divided_by: 100.0 }};
+    --sc-bottom: {{ s.scroll_bottom }}px;
+    --grain-o: {{ s.grain_opacity | divided_by: 100.0 }};
+  }
+  {%- if img != blank -%}
+    #sa-hero-{{ section.id }} .sa-hero__img { object-position: {{ fx | times: 100 }}% {{ fy | times: 100 }}%; }
+  {%- endif -%}
+  @media (max-width: 767px) {
+    #sa-hero-{{ section.id }} {
+      --h-height: {% if s.height_mobile == 'custom' %}{{ s.height_custom_mobile }}px{% else %}100vh{% endif %};
+      --h-height-s: {% if s.height_mobile == 'custom' %}{{ s.height_custom_mobile }}px{% else %}100svh{% endif %};
+      --h-pt: {{ s.padding_top_mobile }}px;
+      --h-pb: {{ s.padding_bottom_mobile }}px;
+      --s-lh: {{ s.subtitle_line_height_mobile | divided_by: 100.0 }};
+      --s-ls: {{ sub_ls_m_em }}em;
+      --g1: {{ s.gap_title_mobile }};
+      --g2: {{ s.gap_button_mobile }};
+      --b-size: {{ s.button_size_mobile }}px;
+      --b-weight: {{ s.button_weight_mobile }};
+      --b-ls: {{ btn_ls_m_em }}em;
+      --b-lh: 16px;
+    }
+    {%- if img_m != blank -%}
+      #sa-hero-{{ section.id }} .sa-hero__img { object-position: {{ fxm | times: 100 }}% {{ fym | times: 100 }}%; }
+    {%- endif -%}
+  }
+{%- endstyle -%}
+
+<sa-hero
+  id="sa-hero-{{ section.id }}"
+  class="sa-hero{% unless s.full_bleed %} sa-hero--boxed{% endunless %}{% if s.show_corners_mobile %} sa-hero--corners-mobile{% endif %}{% if s.show_scroll_mobile %} sa-hero--scroll-mobile{% endif %}{% if s.animate_grain %} sa-hero--grain-anim{% endif %} sa-hero--arrow-{{ s.button_arrow }}"
+  data-webgl="{{ s.enable_webgl }}"
+  data-webgl-mobile="{{ s.webgl_mobile }}"
+  data-mist="{{ s.mist_intensity }}"
+  data-mouse="{{ s.mouse_strength }}"
+  data-parallax="{{ s.scroll_parallax }}"
+  data-mouse-parallax="{{ s.mouse_parallax }}"
+  data-intro="{{ s.enable_intro }}"
+  data-reveal-color="{{ s.reveal_color }}"
+  data-title-max="{{ s.title_max_width }}"
+  data-title-max-mobile="{{ s.title_max_width_mobile }}"
+  data-focal="{{ fx }},{{ fy }}"
+  data-focal-mobile="{{ fxm }},{{ fym }}"
+>
+  <div class="sa-hero__stage">
+    <div class="sa-hero__media" data-sa-hide>
+      <div class="sa-hero__media-inner">
+        {%- if img != blank -%}
+          <picture>
+            {%- if img_m != blank -%}
+              {%- assign mws = '375,550,750,1100,1500,2000' | split: ',' -%}
+              <source
+                media="(max-width: 767px)"
+                srcset="{%- for w in mws -%}{%- assign wn = w | plus: 0 -%}{%- if wn <= img_m.width -%}{{ img_m | image_url: width: wn }} {{ wn }}w{%- unless forloop.last -%}, {% endunless -%}{%- endif -%}{%- endfor -%}"
+                sizes="100vw"
+                width="{{ img_m.width }}"
+                height="{{ img_m.height }}"
+              >
+            {%- endif -%}
+            {{
+              img
+              | image_url: width: 3840
+              | image_tag:
+                class: 'sa-hero__img',
+                widths: '750, 1100, 1500, 1920, 2560, 3200, 3840',
+                sizes: '100vw',
+                loading: 'eager',
+                fetchpriority: 'high',
+                crossorigin: 'anonymous'
+            }}
+          </picture>
+        {%- else -%}
+          <div class="sa-hero__placeholder">
+            {{ 'lifestyle-2' | placeholder_svg_tag: 'sa-hero__placeholder-svg' }}
+          </div>
+        {%- endif -%}
+        <canvas class="sa-hero__canvas" aria-hidden="true"></canvas>
+      </div>
+      {%- if s.overlay_opacity > 0 -%}<div class="sa-hero__overlay"></div>{%- endif -%}
+      {%- if s.show_grain -%}<div class="sa-hero__grain" aria-hidden="true"></div>{%- endif -%}
+    </div>
+
+    <div class="sa-hero__frame">
+      {%- if s.show_corners -%}
+        <div class="sa-hero__corners" aria-hidden="true" data-sa-hide>
+          <span class="sa-hero__corner sa-hero__corner--tl"><i class="sa-hero__c-h"></i><i class="sa-hero__c-v"></i></span>
+          <span class="sa-hero__corner sa-hero__corner--tr"><i class="sa-hero__c-h"></i><i class="sa-hero__c-v"></i></span>
+          <span class="sa-hero__corner sa-hero__corner--bl"><i class="sa-hero__c-h"></i><i class="sa-hero__c-v"></i></span>
+          <span class="sa-hero__corner sa-hero__corner--br"><i class="sa-hero__c-h"></i><i class="sa-hero__c-v"></i></span>
+        </div>
+      {%- endif -%}
+
+      <div class="sa-hero__content">
+        {%- if s.title != blank -%}
+          <{{ title_tag }} class="sa-hero__title" data-sa-hide>
+            <span class="sa-hero__title-inner">{{ s.title | escape }}</span>
+          </{{ title_tag }}>
+        {%- endif -%}
+
+        {%- if s.subtitle != blank -%}
+          <p class="sa-hero__subtitle" data-sa-hide>{{ s.subtitle | escape | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if s.button_label != blank -%}
+          <div class="sa-hero__cta" data-sa-hide>
+            <a href="{{ s.button_link | default: '#' }}" class="sa-hero__btn" data-sa-magnetic="0.25">
+              <span class="sa-hero__btn-inner">
+                <span class="sa-hero__btn-text">{{ s.button_label | escape }}</span>
+                {%- unless s.button_arrow == 'never' -%}
+                  <svg class="sa-hero__btn-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M2 7H12M8 11L12 7L8 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                {%- endunless -%}
+              </span>
+              <span class="sa-hero__btn-line" aria-hidden="true"></span>
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if s.show_scroll -%}
+        <button type="button" class="sa-hero__scroll" aria-label="{{ s.scroll_label | escape }}" data-sa-hide>
+          <span class="sa-hero__scroll-line"></span>
+          <span class="sa-hero__scroll-dot"></span>
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+</sa-hero>
+
+{%- comment -%} theme-check-disable ExcessiveSettingsCount {%- endcomment -%}
+{% schema %}
+{
+  "name": "SA · Hero",
+  "class": "sa-section-hero",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image (desktop)",
+      "info": "Recommended 3840 × 2160px. Set a focal point to control cropping."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image (mobile, optional)",
+      "info": "Recommended 1500 × 3000px."
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay color",
+      "default": "#1E150D"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "reveal_color",
+      "label": "Loading / reveal color",
+      "default": "#2A1F15"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_grain",
+      "label": "Film grain texture",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "grain_opacity",
+      "label": "Grain opacity",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "%",
+      "default": 7
+    },
+    {
+      "type": "checkbox",
+      "id": "animate_grain",
+      "label": "Animate grain (uses more GPU)",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "full_bleed",
+      "label": "Full-bleed background beyond 1920px",
+      "default": true,
+      "info": "Content and frame always stay within 1920px."
+    },
+    {
+      "type": "header",
+      "content": "Height"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Desktop height",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full screen"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "height_custom",
+      "label": "Desktop custom height",
+      "min": 400,
+      "max": 1400,
+      "step": 10,
+      "unit": "px",
+      "default": 1010
+    },
+    {
+      "type": "select",
+      "id": "height_mobile",
+      "label": "Mobile height",
+      "default": "full",
+      "options": [
+        {
+          "value": "full",
+          "label": "Full screen"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "height_custom_mobile",
+      "label": "Mobile custom height",
+      "min": 400,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "default": 760
+    },
+    {
+      "type": "header",
+      "content": "Container"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width content",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 960,
+      "max": 2560,
+      "step": 20,
+      "unit": "px",
+      "default": 1920
+    },
+    {
+      "type": "header",
+      "content": "Content padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding (desktop)",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile)",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile)",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Title"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Scent Archives"
+    },
+    {
+      "type": "select",
+      "id": "title_tag",
+      "label": "Title HTML tag",
+      "default": "h1",
+      "options": [
+        {
+          "value": "h1",
+          "label": "H1"
+        },
+        {
+          "value": "h2",
+          "label": "H2"
+        },
+        {
+          "value": "p",
+          "label": "Paragraph"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size (desktop, at 1920px)",
+      "min": 120,
+      "max": 480,
+      "step": 4,
+      "unit": "px",
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "title_size_mobile",
+      "label": "Title size (mobile, at 390px)",
+      "min": 40,
+      "max": 140,
+      "step": 2,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "title_max_width",
+      "label": "Title max width (desktop)",
+      "min": 40,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 83,
+      "info": "Title stays on one line and shrinks to fit this width of the screen."
+    },
+    {
+      "type": "range",
+      "id": "title_max_width_mobile",
+      "label": "Title max width (mobile)",
+      "min": 40,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 69
+    },
+    {
+      "type": "header",
+      "content": "Subtitle"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "For fragrance,\nwith love.",
+      "info": "Press Enter for a line break."
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Size (desktop, at 1920px)",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "subtitle_line_height",
+      "label": "Line height (desktop)",
+      "min": 80,
+      "max": 140,
+      "step": 2,
+      "unit": "%",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "subtitle_letter_spacing",
+      "label": "Letter spacing (desktop)",
+      "min": 0,
+      "max": 6,
+      "step": 0.1,
+      "unit": "px",
+      "default": 1.8
+    },
+    {
+      "type": "range",
+      "id": "subtitle_max_width",
+      "label": "Max width (desktop)",
+      "min": 293,
+      "max": 893,
+      "step": 6,
+      "unit": "px",
+      "default": 593
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size_mobile",
+      "label": "Size (mobile)",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "subtitle_line_height_mobile",
+      "label": "Line height (mobile)",
+      "min": 80,
+      "max": 140,
+      "step": 2,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "subtitle_letter_spacing_mobile",
+      "label": "Letter spacing (mobile)",
+      "min": 0,
+      "max": 6,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Label",
+      "default": "Explore the archive"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Link"
+    },
+    {
+      "type": "select",
+      "id": "button_arrow",
+      "label": "Arrow icon",
+      "default": "mobile",
+      "options": [
+        {
+          "value": "mobile",
+          "label": "Mobile only"
+        },
+        {
+          "value": "always",
+          "label": "Always"
+        },
+        {
+          "value": "never",
+          "label": "Never"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "button_size",
+      "label": "Size (desktop)",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "button_weight",
+      "label": "Weight (desktop)",
+      "default": "700",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "button_letter_spacing",
+      "label": "Letter spacing (desktop)",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0.5
+    },
+    {
+      "type": "range",
+      "id": "button_size_mobile",
+      "label": "Size (mobile)",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "button_weight_mobile",
+      "label": "Weight (mobile)",
+      "default": "400",
+      "options": [
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "button_letter_spacing_mobile",
+      "label": "Letter spacing (mobile)",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "gap_title",
+      "label": "Title → subtitle (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "gap_button",
+      "label": "Subtitle → button (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "gap_title_mobile",
+      "label": "Title → subtitle (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "gap_button_mobile",
+      "label": "Subtitle → button (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text & frame",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "header",
+      "content": "Corner frame"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corners",
+      "label": "Show corner frame",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_corners_mobile",
+      "label": "Show on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "corner_size",
+      "label": "Corner size",
+      "min": 16,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "corner_inset_x",
+      "label": "Side inset",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "corner_inset_top",
+      "label": "Top inset",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "corner_inset_bottom",
+      "label": "Bottom inset",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "corner_opacity",
+      "label": "Opacity",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Scroll indicator"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll",
+      "label": "Show scroll indicator",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll_mobile",
+      "label": "Show on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "scroll_bottom",
+      "label": "Distance from bottom",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "text",
+      "id": "scroll_label",
+      "label": "Accessible label",
+      "default": "Scroll to next section"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_intro",
+      "label": "Intro animation",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_webgl",
+      "label": "WebGL mist effect",
+      "default": true,
+      "info": "GPU shader: drifting mist, cursor lens + light, mist-clearing reveal. Falls back to the plain image automatically."
+    },
+    {
+      "type": "checkbox",
+      "id": "webgl_mobile",
+      "label": "WebGL on mobile",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "mist_intensity",
+      "label": "Mist intensity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "mouse_strength",
+      "label": "Cursor effect strength",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 60
+    },
+    {
+      "type": "checkbox",
+      "id": "scroll_parallax",
+      "label": "Scroll parallax",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "mouse_parallax",
+      "label": "Text follows cursor (desktop)",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Hero"
+    }
+  ]
+}
+{% endschema %}

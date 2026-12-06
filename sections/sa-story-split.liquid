@@ -1,0 +1,580 @@
+{%- comment -%}
+  Scent Archives — Story split (script eyebrow + heading + body + link, framed image)
+{%- endcomment -%}
+{{ 'sa-story-split.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-story-' | append: section.id
+  assign h_ls = s.heading_letter_spacing | divided_by: s.heading_size
+  assign h_ls_m = s.heading_letter_spacing_mobile | divided_by: s.heading_size_mobile
+-%}
+
+{%- style -%}
+  #{{ uid }} {
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --st-bg: {{ s.bg_color }};
+    --st-text: {{ s.text_color }};
+    --st-frame: {{ s.frame_color }};
+    --st-frame-bw: {{ s.frame_border }}px;
+    --st-frame-pad: {{ s.frame_padding }};
+    --st-frame-m: {{ s.frame_color | color_modify: 'alpha', 0.6 }};
+    --st-pt: {{ s.padding_top }};
+    --st-pb: {{ s.padding_bottom }};
+    --st-px: {{ s.padding_x }};
+    --st-gap: {{ s.column_gap }};
+    --st-img-w: {{ s.image_width }};
+    --st-script: {{ s.script_size }};
+    --st-script-m: {{ s.script_size_mobile }};
+    --st-h: {{ s.heading_size }};
+    --st-h-lh: {{ s.heading_line_height | divided_by: 100.0 }};
+    --st-h-ls: {{ h_ls }}em;
+    --st-h-m: {{ s.heading_size_mobile }};
+    --st-h-lh-m: {{ s.heading_line_height_mobile | divided_by: 100.0 }};
+    --st-h-ls-m: {{ h_ls_m }}em;
+    --st-body-w: {{ s.body_width }};
+    --st-g1: {{ s.gap_script }};
+    --st-g2: {{ s.gap_heading }};
+    --st-g3: {{ s.gap_button }};
+    --st-g1-m: {{ s.gap_script_mobile }};
+    --st-gimg-m: {{ s.gap_image_mobile }};
+    --st-g3-m: {{ s.gap_button_mobile }};
+    --st-pt-m: {{ s.padding_top_mobile }}px;
+    --st-pb-m: {{ s.padding_bottom_mobile }}px;
+    --st-px-m: {{ s.padding_x_mobile }}px;
+    --tex-o: {{ s.texture_opacity | divided_by: 100.0 }};
+    --tex-blend: {{ s.texture_blend }};
+    --paper-o: {{ s.paper_opacity | divided_by: 100.0 }};
+  }
+  {%- if s.texture != blank -%}
+    #{{ uid }} .sa-texture { background-image: url("{{ s.texture | image_url: width: 2400 }}"); }
+  {%- endif -%}
+  {%- if s.texture_mobile != blank -%}
+    @media (max-width: 767px) {
+      #{{ uid }} .sa-texture { background-image: url("{{ s.texture_mobile | image_url: width: 1200 }}"); }
+    }
+  {%- endif -%}
+{%- endstyle -%}
+
+<section
+  id="{{ uid }}"
+  class="sa-story sa-story--img-{{ s.image_position }}{% if s.merge_paragraphs %} sa-story--merge{% endif %}"
+  data-sa-section
+  data-sa-trail="{{ s.text_color }}"
+>
+  {%- if s.texture != blank or s.texture_mobile != blank -%}
+    <div class="sa-texture" aria-hidden="true"></div>
+  {%- endif -%}
+  {%- if s.paper_grain -%}
+    <div class="sa-paper" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div class="sa-story__inner">
+    <div class="sa-story__grid">
+      <div class="sa-story__head">
+        {%- if s.script_text != blank -%}
+          <p class="sa-story__script"><span data-sa-script>{{ s.script_text | escape }}</span></p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="sa-story__heading"{% if s.heading_keep_lines %} data-sa-fit{% endif %} data-sa-lines data-delay="0.21" data-stagger="0.12">{{ s.heading | escape | newline_to_br }}</h2>
+        {%- endif -%}
+      </div>
+
+      <div class="sa-story__media">
+        <div class="sa-story__frame" data-sa-reveal data-delay="0.06">
+          <div class="sa-story__img-wrap">
+            <div class="sa-story__img-par" data-sa-parallax="0.05">
+              <div class="sa-story__img-scale" data-sa-reveal-inner>
+                {%- if s.image != blank -%}
+                  {% render 'sa-picture',
+                    image: s.image,
+                    image_mobile: s.image_mobile,
+                    class: 'sa-story__img',
+                    sizes: '(min-width: 1024px) 38vw, 100vw'
+                  %}
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: 'sa-story__img sa-story__placeholder' }}
+                {%- endif -%}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sa-story__body">
+        {%- if s.body != blank -%}
+          <div class="sa-story__text" data-sa-lines data-delay="0.33" data-stagger="0.06">{{ s.body }}</div>
+        {%- endif -%}
+        {%- if s.button_label != blank -%}
+          <div class="sa-story__cta" data-sa-fade data-y="14" data-delay="0.51">
+            <a href="{{ s.button_link | default: '#' }}" class="sa-arrow-link sa-story__btn" data-sa-magnetic="0.2">
+              <span>{{ s.button_label | escape }}</span>
+              <svg class="sa-arrow-link__icon sa-story__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <path d="M4 10.1667H14.8333M11.5 6L15.6667 10.1667L11.5 14.3333" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="sa-arrow-link__line" data-sa-line data-delay="0.63"></span>
+            </a>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{%- comment -%} theme-check-disable ExcessiveSettingsCount {%- endcomment -%}
+{% schema %}
+{
+  "name": "SA · Story split",
+  "class": "sa-section-story",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "image_picker",
+      "id": "texture",
+      "label": "Paper texture (desktop)",
+      "info": "Blended over the background color."
+    },
+    {
+      "type": "image_picker",
+      "id": "texture_mobile",
+      "label": "Paper texture (mobile)"
+    },
+    {
+      "type": "select",
+      "id": "texture_blend",
+      "label": "Texture blend",
+      "default": "normal",
+      "options": [
+        {
+          "value": "multiply",
+          "label": "Multiply"
+        },
+        {
+          "value": "normal",
+          "label": "Normal"
+        },
+        {
+          "value": "overlay",
+          "label": "Overlay"
+        },
+        {
+          "value": "soft-light",
+          "label": "Soft light"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "texture_opacity",
+      "label": "Texture opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "checkbox",
+      "id": "paper_grain",
+      "label": "Watercolor paper texture (built-in)",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "paper_opacity",
+      "label": "Paper texture strength",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Image (mobile, optional)"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position (desktop)",
+      "default": "right",
+      "options": [
+        {
+          "value": "right",
+          "label": "Right"
+        },
+        {
+          "value": "left",
+          "label": "Left"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Frame width (at 1920px)",
+      "min": 400,
+      "max": 1000,
+      "step": 6,
+      "unit": "px",
+      "default": 718
+    },
+    {
+      "type": "color",
+      "id": "frame_color",
+      "label": "Frame color",
+      "default": "#AF9667"
+    },
+    {
+      "type": "range",
+      "id": "frame_border",
+      "label": "Frame border (desktop)",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "frame_padding",
+      "label": "Frame inner padding (desktop)",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#342209"
+    },
+    {
+      "type": "text",
+      "id": "script_text",
+      "label": "Script eyebrow",
+      "default": "Scent Archives"
+    },
+    {
+      "type": "range",
+      "id": "script_size",
+      "label": "Script size (desktop, at 1920px)",
+      "min": 40,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "script_size_mobile",
+      "label": "Script size (mobile)",
+      "min": 24,
+      "max": 96,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Existed as an archive\nbefore it became a brand."
+    },
+    {
+      "type": "checkbox",
+      "id": "heading_keep_lines",
+      "label": "Keep heading line breaks",
+      "info": "Each line of the heading stays on one line (font shrinks slightly if needed), exactly like Figma.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop, at 1920px)",
+      "min": 24,
+      "max": 96,
+      "step": 1,
+      "unit": "px",
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Heading line height (desktop)",
+      "min": 80,
+      "max": 160,
+      "step": 2,
+      "unit": "%",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "label": "Heading letter spacing (desktop)",
+      "min": 0,
+      "max": 6,
+      "step": 0.1,
+      "unit": "px",
+      "default": 1.6
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 14,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height_mobile",
+      "label": "Heading line height (mobile)",
+      "min": 80,
+      "max": 160,
+      "step": 2,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing_mobile",
+      "label": "Heading letter spacing (mobile)",
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "unit": "px",
+      "default": 0.7
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>For years, fragrances were created privately, with each creation documented and kept as part of a growing archive.</p><p>Some were revisited, some were shared, and some remained personal. Over time, what began from a genuine love of fragrance became Scent Archives.</p>"
+    },
+    {
+      "type": "checkbox",
+      "id": "merge_paragraphs",
+      "label": "Show paragraphs as one block on desktop",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "body_width",
+      "label": "Body max width (desktop)",
+      "min": 300,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 640
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Link label",
+      "default": "Explore our story"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Container"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width content",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content max width",
+      "min": 960,
+      "max": 2560,
+      "step": 20,
+      "unit": "px",
+      "default": 1920
+    },
+    {
+      "type": "header",
+      "content": "Spacing — desktop (at 1920px)"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 300,
+      "step": 3,
+      "unit": "px",
+      "default": 147
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 300,
+      "step": 3,
+      "unit": "px",
+      "default": 147
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Side padding",
+      "min": 0,
+      "max": 300,
+      "step": 4,
+      "unit": "px",
+      "default": 160
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Min gap text ↔ image",
+      "min": 20,
+      "max": 220,
+      "step": 2,
+      "unit": "px",
+      "default": 94
+    },
+    {
+      "type": "range",
+      "id": "gap_script",
+      "label": "Script → heading",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "gap_heading",
+      "label": "Heading → body",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "gap_button",
+      "label": "Body → link",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Spacing — mobile"
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 160,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_x_mobile",
+      "label": "Side padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "gap_script_mobile",
+      "label": "Script → heading",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "gap_image_mobile",
+      "label": "Heading ↔ image ↔ body",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "gap_button_mobile",
+      "label": "Body → link",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Story split"
+    }
+  ]
+}
+{% endschema %}

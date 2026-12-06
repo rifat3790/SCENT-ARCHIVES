@@ -1,0 +1,225 @@
+/* ==========================================================================
+   SA · Footer
+   Desktop values are Figma (1920) px multiplied by --u. Mobile frame = 390.
+   ========================================================================== */
+.sa-ft {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--ft-bg);
+  color: var(--ft-text);
+  isolation: isolate;
+}
+.sa-ft__tex {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--ft-tex-o);
+}
+.sa-ft__tex--built-in {
+  background-image: url("sa-grain.webp"), url("sa-footer-tex.webp");
+  background-size: 300px 300px, 1200px 600px;
+  background-repeat: repeat;
+}
+.sa-ft__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--sa-max);
+  margin-inline: auto;
+  padding: calc(var(--ft-pt) * var(--u)) calc(var(--ft-px) * var(--u)) 0;
+  box-sizing: border-box;
+}
+.sa-ft p { margin: 0; }
+.sa-ft a { color: inherit; text-decoration: none; }
+
+/* ------------------------------------------------------------ top */
+.sa-ft__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.sa-ft__brand { display: flex; flex-direction: column; align-items: flex-start; }
+.sa-ft__logo {
+  display: block;
+  width: calc(var(--ft-logo) * var(--u));
+  line-height: 0;
+  transition: transform .6s var(--sa-ease-out);
+}
+.sa-ft__seal,
+.sa-ft__logo-img { display: block; width: 100%; height: auto; overflow: visible; }
+.sa-ft__tagline {
+  margin-top: calc(62 * var(--u)) !important;
+  width: 9.2em;
+  font-family: var(--sa-font-sans);
+  font-size: max(14px, calc(20 * var(--u)));
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+}
+
+.sa-ft__cols {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--ft-col-gap) * var(--u));
+}
+.sa-ft__label {
+  font-family: var(--sa-font-sans);
+  font-size: max(12px, calc(16 * var(--u)));
+  line-height: 1.1875;
+  letter-spacing: .125em;
+  text-transform: uppercase;
+}
+.sa-ft__list {
+  list-style: none;
+  margin: calc(26 * var(--u)) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+}
+.sa-ft__list li { margin: 0; line-height: 0; }
+.sa-ft__link {
+  display: inline-block;
+  font-family: var(--sa-font-sans);
+  font-size: max(12px, calc(16 * var(--u)));
+  line-height: 1.1875;
+  letter-spacing: .03125em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sa-ft__contact {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  font-family: var(--sa-font-sans);
+  font-size: max(12px, calc(16 * var(--u)));
+  line-height: 1.25;
+  letter-spacing: .019em;
+  white-space: nowrap;
+}
+.sa-ft__icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  transition: transform .5s var(--sa-ease-out);
+}
+@media (hover: hover) {
+  .sa-ft__contact:hover .sa-ft__icon { transform: translateX(2px) rotate(-6deg); }
+  .sa-ft__logo:hover { transform: rotate(-2deg) scale(1.03); }
+}
+
+/* ------------------------------------------------------------ rule + bottom row */
+.sa-ft__rule {
+  height: 1px;
+  margin-top: calc(var(--ft-rule-gap) * var(--u));
+  background: var(--ft-rule);
+  transform-origin: 0 50%;
+}
+.sa-ft__bottom {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: calc(var(--ft-rule-gap) * var(--u));
+}
+.sa-ft__legal {
+  font-family: var(--sa-font-sans);
+  font-size: max(11px, calc(16 * var(--u)));
+  line-height: 1.1875;
+  letter-spacing: .03125em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------ wordmark (cropped by the bottom edge) */
+.sa-ft__wm-clip {
+  --wm-fs: calc(var(--ft-wm) * var(--u));
+  position: relative;
+  z-index: 1;
+  height: calc(var(--ft-wm-area) * var(--u));
+  pointer-events: none;
+  /* crop only at the bottom edge; ascenders may rise over the row like Figma */
+  clip-path: inset(-100vh -10vw 0 -10vw);
+}
+.sa-ft__wm-move { position: absolute; inset: 0; will-change: transform; }
+.sa-ft__wm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--ft-wm-w) * var(--u));
+  max-width: 100%;
+  margin: 0 auto !important;
+  font-family: var(--sa-font-script);
+  font-size: var(--wm-fs);
+  font-weight: 400;
+  line-height: .9;
+  text-align: center;
+  white-space: nowrap;
+}
+.sa-ft__wm.is-placed { bottom: auto; }
+/* JS fits the line to the Figma width by compressing horizontally (keeps Figma height) */
+.sa-ft__wm.is-fitted {
+  right: auto;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  transform-origin: 50% 0;
+  transform: translateX(-50%) scaleX(var(--sx, 1));
+}
+.sa-ft__wm-base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+
+/* ------------------------------------------------------------ tablet + mobile */
+@media (max-width: 1023px) {
+  .sa-ft__tex--built-in {
+    background-image: url("sa-grain.webp"), url("sa-footer-tex-m.webp");
+    background-size: 300px 300px, 600px 1200px;
+  }
+  .sa-ft__inner {
+    max-width: 680px;
+    padding: var(--ft-pt-m) var(--ft-px-m) 0;
+  }
+  .sa-ft__top { flex-direction: column; }
+  .sa-ft__logo { width: clamp(calc(var(--ft-logo-m) * .85px), calc(var(--ft-logo-m) * 100vw / 390), calc(var(--ft-logo-m) * 1.4px)); }
+  .sa-ft__tagline {
+    margin-top: 44px !important;
+    width: auto;
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: 1px;
+  }
+  .sa-ft__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 164fr) minmax(0, 178fr);
+    gap: 0;
+    width: 100%;
+    margin-top: 40px;
+  }
+  .sa-ft__label {
+    font-size: 12px;
+    line-height: 17px;
+    letter-spacing: 1.9px;
+    color: var(--ft-label-m);
+  }
+  .sa-ft__list { margin-top: 12px; gap: 12px; }
+  .sa-ft__link { font-size: 13px; line-height: 18px; letter-spacing: .8px; }
+  .sa-ft__contact { gap: 8px; font-size: 12px; line-height: 18px; letter-spacing: .3px; }
+  .sa-ft__icon { width: 14px; height: 14px; }
+
+  .sa-ft__rule { margin-top: var(--ft-rule-gap-m); background: var(--ft-rule-m); }
+  .sa-ft__bottom { margin-top: var(--ft-rule-gap-m); gap: 12px; }
+  .sa-ft__legal { font-size: 11px; line-height: 15px; letter-spacing: .7px; }
+
+  .sa-ft__wm-clip {
+    --wm-fs: clamp(calc(var(--ft-wm-m) * .85px), calc(var(--ft-wm-m) * 100vw / 390), calc(var(--ft-wm-m) * 1.4px));
+    height: calc(var(--wm-fs) / var(--ft-wm-m) * var(--ft-wm-area-m));
+  }
+  .sa-ft__wm { width: calc(var(--ft-wm-w-m) / var(--ft-wm-m) * 1em); }
+  .sa-ft--wm-left .sa-ft__wm { margin: 0 !important; right: auto; text-align: left; }
+  .sa-ft--wm-left .sa-ft__wm.is-fitted { left: 0; transform-origin: 0 0; transform: scaleX(var(--sx, 1)); }
+}
+@media (max-width: 359px) {
+  .sa-ft__contact { font-size: 11px; letter-spacing: 0; }
+}

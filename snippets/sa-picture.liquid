@@ -1,0 +1,38 @@
+{%- comment -%}
+  Responsive <picture> with optional mobile art-direction and focal points.
+  Params: image, image_mobile, class, sizes, loading ('lazy'|'eager'), widths
+{%- endcomment -%}
+{%- liquid
+  assign widths = widths | default: '400, 600, 800, 1000, 1200, 1500, 1800, 2200'
+  assign loading = loading | default: 'lazy'
+  assign sizes = sizes | default: '100vw'
+  assign pos = '50% 50%'
+  if image.presentation.focal_point != blank
+    assign pos = image.presentation.focal_point | append: ''
+  endif
+  assign img_style = 'object-position: ' | append: pos | append: ';'
+-%}
+{%- if image != blank -%}
+  <picture>
+    {%- if image_mobile != blank -%}
+      {%- assign mws = '375,550,750,1000,1300' | split: ',' -%}
+      <source
+        media="(max-width: 767px)"
+        srcset="{%- for w in mws -%}{%- assign wn = w | plus: 0 -%}{%- if wn <= image_mobile.width -%}{{ image_mobile | image_url: width: wn }} {{ wn }}w, {% endif -%}{%- endfor -%}{{ image_mobile | image_url: width: image_mobile.width }} {{ image_mobile.width }}w"
+        sizes="100vw"
+        width="{{ image_mobile.width }}"
+        height="{{ image_mobile.height }}"
+      >
+    {%- endif -%}
+    {{
+      image
+      | image_url: width: 2400
+      | image_tag:
+        class: class,
+        widths: widths,
+        sizes: sizes,
+        loading: loading,
+        style: img_style
+    }}
+  </picture>
+{%- endif -%}

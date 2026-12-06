@@ -1,0 +1,196 @@
+/* ==========================================================================
+   SA · Product feature
+   Desktop values are Figma (1920) px multiplied by --u.
+   ========================================================================== */
+.sa-feat {
+  position: relative;
+  overflow: hidden;
+  background: var(--ft-bg);
+  color: var(--ft-text);
+  isolation: isolate;
+}
+.sa-feat__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ft-gap) * var(--u));
+  max-width: var(--sa-max);
+  margin-inline: auto;
+  padding: calc(var(--ft-pt) * var(--u)) calc(var(--ft-pl) * var(--u)) calc(var(--ft-pb) * var(--u));
+  box-sizing: border-box;
+}
+.sa-feat--img-right .sa-feat__inner { flex-direction: row-reverse; justify-content: flex-end; }
+
+/* ------------------------------------------------------------ media */
+.sa-feat__media {
+  flex: none;
+  width: calc(var(--ft-img-w) * var(--u));
+  perspective: 1400px;
+}
+.sa-feat__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 664 / 800;
+  overflow: hidden;
+  background: rgba(229, 227, 215, .06);
+  transform-style: preserve-3d;
+}
+.sa-feat--border .sa-feat__frame { outline: 1px solid var(--ft-border); outline-offset: -1px; }
+.sa-feat__img-par {
+  position: absolute;
+  inset: -7% 0;
+  display: block;
+  will-change: transform;
+}
+.sa-feat__img-scale { position: absolute; inset: 0; display: block; will-change: transform; }
+.sa-feat__img-scale picture,
+.sa-feat__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sa-feat__placeholder { fill: rgba(229, 227, 215, .25); }
+.sa-feat__glare {
+  --gx: 50%;
+  --gy: 50%;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx) var(--gy), rgba(255, 244, 222, .22), transparent 55%);
+  mix-blend-mode: soft-light;
+}
+@media (hover: none) {
+  .sa-feat__glare { display: none; }
+}
+@media (hover: hover) {
+  .sa-feat__img { transition: transform 1.6s var(--sa-ease-out); }
+  .sa-feat__frame:hover .sa-feat__img { transform: scale(1.04); }
+}
+
+/* ------------------------------------------------------------ content */
+.sa-feat__content { min-width: 0; }
+.sa-feat__heading { margin: 0; font-weight: 400; }
+.sa-feat__script {
+  display: block;
+  font-family: var(--sa-font-script);
+  font-size: max(calc(var(--ft-script-m) * 1px), calc(var(--ft-script) * var(--u)));
+  line-height: .9;
+  white-space: nowrap;
+}
+.sa-feat__title {
+  display: block;
+  font-family: var(--sa-font-sans);
+  font-size: max(calc(var(--ft-title-m) * 1px), calc(var(--ft-title) * var(--u)));
+  line-height: 1;
+  text-transform: uppercase;
+}
+.sa-feat__title > div { padding-bottom: .06em; margin-bottom: -.06em; }
+
+.sa-feat__group--meta { margin-top: calc(var(--ft-g1) * var(--u)); }
+.sa-feat__meta {
+  margin: 0;
+  font-family: var(--sa-font-sans);
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 1.7px;
+  text-transform: uppercase;
+  color: var(--ft-meta);
+  white-space: pre-wrap;
+}
+.sa-feat__notes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .55em;
+  margin: calc(var(--ft-g2) * var(--u)) 0 0;
+  font-family: var(--sa-font-sans);
+  font-size: max(16px, calc(22 * var(--u)));
+  line-height: 1.318;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ft-accent);
+}
+.sa-feat__note,
+.sa-feat__dot { display: inline-block; }
+
+.sa-feat__group--desc { margin-top: calc(var(--ft-g3) * var(--u)); }
+.sa-feat__desc {
+  margin: 0;
+  max-width: calc(var(--ft-desc-w) * 1px);
+  font-family: var(--sa-font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+}
+.sa-feat__price {
+  margin: calc(var(--ft-g4) * var(--u)) 0 0;
+  font-family: var(--sa-font-sans);
+  font-size: 18px;
+  line-height: 23px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.sa-feat__cta { margin-top: calc(var(--ft-g5) * var(--u)); }
+.sa-feat__btn {
+  --al-gap: 6px;
+  --al-pb: 1px;
+  font-size: 16px;
+  line-height: 19px;
+  letter-spacing: .5px;
+}
+.sa-feat__icon { width: 20px; height: 20px; }
+
+/* ------------------------------------------------------------ tablet + mobile */
+@media (max-width: 1023px) {
+  .sa-feat__inner,
+  .sa-feat--img-right .sa-feat__inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ft-g-m);
+    max-width: 680px;
+    padding: var(--ft-pt-m) var(--ft-px-m) var(--ft-pb-m);
+  }
+  .sa-feat__media { width: 100%; perspective: none; }
+  .sa-feat__frame { aspect-ratio: 342 / 362; outline: 1px solid var(--ft-border); outline-offset: -1px; }
+  .sa-feat__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ft-g-m);
+    text-align: center;
+  }
+  .sa-feat__heading { display: flex; flex-direction: column; align-items: center; }
+  .sa-feat__script { font-size: clamp(calc(var(--ft-script-m) * .85px), calc(var(--ft-script-m) * 100vw / 390), calc(var(--ft-script-m) * 1.3px)); }
+  .sa-feat__title { font-size: clamp(calc(var(--ft-title-m) * .85px), calc(var(--ft-title-m) * 100vw / 390), calc(var(--ft-title-m) * 1.3px)); }
+  .sa-feat__group--meta,
+  .sa-feat__group--desc,
+  .sa-feat__cta { margin-top: 0; }
+  .sa-feat__meta { font-size: 12px; line-height: 17px; letter-spacing: 1.3px; }
+  .sa-feat__notes {
+    justify-content: center;
+    margin-top: var(--ft-gi-m);
+    font-size: 16px;
+    line-height: 26px;
+    letter-spacing: 1.7px;
+  }
+  .sa-feat__desc {
+    max-width: 300px;
+    margin-inline: auto;
+    font-size: 12px;
+    line-height: 21px;
+    letter-spacing: .4px;
+  }
+  .sa-feat__price { margin-top: var(--ft-gi-m); font-size: 16px; line-height: 24px; letter-spacing: 1.3px; }
+  .sa-feat__btn { --al-gap: 6px; font-size: 12px; line-height: 16px; letter-spacing: 1px; }
+  .sa-feat__icon { width: 14px; height: 14px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sa-feat__desc { max-width: 420px; font-size: 14px; line-height: 24px; }
+}

@@ -1,0 +1,219 @@
+{%- comment -%}
+  Scent Archives — "The archive begins" (script + title, seal, text, link, gazelle with footsteps)
+{%- endcomment -%}
+{{ 'sa-archive-begins.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-archive-begins.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-arc-' | append: section.id
+  assign t_ls = s.title_letter_spacing | divided_by: s.title_size
+  assign t_ls_m = s.title_letter_spacing_mobile | divided_by: s.title_size_mobile
+-%}
+
+{%- style -%}
+  #{{ uid }} {
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --ar-bg: {{ s.bg_color }};
+    --ar-text: {{ s.text_color }};
+    --ar-gz: {{ s.gazelle_color }};
+    --ar-pt: {{ s.padding_top }};
+    --ar-pb: {{ s.padding_bottom }};
+    --ar-pt-m: {{ s.padding_top_mobile }}px;
+    --ar-pb-m: {{ s.padding_bottom_mobile }}px;
+    --ar-px-m: {{ s.padding_x_mobile }}px;
+    --ar-col: {{ s.column_width }};
+    --ar-script: {{ s.script_size }};
+    --ar-script-m: {{ s.script_size_mobile }};
+    --ar-title: {{ s.title_size }};
+    --ar-title-m: {{ s.title_size_mobile }};
+    --ar-title-ls: {{ t_ls }}em;
+    --ar-title-ls-m: {{ t_ls_m }}em;
+    --ar-body-w: {{ s.body_width }};
+    --ar-body-w-m: {{ s.body_width_mobile }};
+    --ar-seal: {{ s.seal_width }};
+    --ar-seal-m: {{ s.seal_width_mobile }};
+    --ar-g1: {{ s.gap_title }};
+    --ar-g2: {{ s.gap_seal }};
+    --ar-g3: {{ s.gap_body }};
+    --ar-g4: {{ s.gap_link }};
+    --ar-g1-m: {{ s.gap_title_mobile }}px;
+    --ar-g2-m: {{ s.gap_seal_mobile }}px;
+    --ar-g3-m: {{ s.gap_body_mobile }}px;
+    --ar-g4-m: {{ s.gap_link_mobile }}px;
+    --ar-g5-m: {{ s.gap_gazelle_mobile }}px;
+    --ar-gz-w: {{ s.gazelle_width }};
+    --ar-gz-w-m: {{ s.gazelle_width_mobile }};
+    --ar-gz-r: {{ s.gazelle_right }};
+    --ar-gz-b: {{ s.gazelle_bottom }};
+    --tex-o: {{ s.texture_opacity | divided_by: 100.0 }};
+    --tex-blend: {{ s.texture_blend }};
+    --paper-o: {{ s.paper_opacity | divided_by: 100.0 }};
+  }
+  {%- if s.texture != blank -%}
+    #{{ uid }} .sa-texture { background-image: url("{{ s.texture | image_url: width: 2400 }}"); }
+  {%- endif -%}
+  {%- if s.texture_mobile != blank -%}
+    @media (max-width: 1023px) {
+      #{{ uid }} .sa-texture { background-image: url("{{ s.texture_mobile | image_url: width: 1200 }}"); }
+    }
+  {%- endif -%}
+{%- endstyle -%}
+
+<sa-archive-begins
+  id="{{ uid }}"
+  class="sa-arc{% if s.gazelle_position == 'left' %} sa-arc--gz-left{% endif %}"
+  data-sa-section
+  data-sa-trail="{{ s.text_color }}"
+  data-loop="{{ s.trail_loop }}"
+>
+  {%- if s.texture != blank or s.texture_mobile != blank -%}
+    <div class="sa-texture" aria-hidden="true"></div>
+  {%- endif -%}
+  {%- if s.paper_grain -%}
+    <div class="sa-paper" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div class="sa-arc__inner">
+    <div class="sa-arc__content">
+      {%- if s.script_text != blank or s.title != blank -%}
+        <h2 class="sa-arc__heading">
+          {%- if s.script_text != blank -%}
+            <span class="sa-arc__script"><span data-sa-script>{{ s.script_text | escape }}</span></span>
+          {%- endif -%}
+          {%- if s.title != blank -%}
+            <span class="sa-arc__title" data-sa-fit data-sa-lines data-delay="0.25">{{ s.title | escape | newline_to_br }}</span>
+          {%- endif -%}
+        </h2>
+      {%- endif -%}
+
+      {%- if s.show_seal -%}
+        <div class="sa-arc__seal" data-arc-seal>
+          {%- if s.seal_image != blank -%}
+            {{ s.seal_image | image_url: width: 800 | image_tag: loading: 'lazy', class: 'sa-arc__seal-img', alt: s.seal_image.alt, widths: '300, 400, 600, 800', sizes: '(min-width: 1024px) 20vw, 200px' }}
+          {%- else -%}
+            {% render 'sa-seal-lg', uid: section.id, class: 'sa-arc__seal-svg' %}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- if s.text != blank -%}
+        <p class="sa-arc__text" data-sa-lines data-delay="0.2" data-stagger="0.08">{{ s.text | escape | newline_to_br }}</p>
+      {%- endif -%}
+
+      {%- if s.link_label != blank -%}
+        <div class="sa-arc__cta" data-sa-fade data-y="12" data-delay="0.35">
+          <a href="{{ s.link | default: routes.all_products_collection_url }}" class="sa-arrow-link sa-arc__btn" data-sa-magnetic="0.2">
+            <span>{{ s.link_label | escape }}</span>
+            <svg class="sa-arrow-link__icon sa-arc__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <path d="M4.16748 9.9987H15.0008M11.6675 5.83203L15.8341 9.9987L11.6675 14.1654" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="sa-arrow-link__line" data-sa-line data-delay="0.45"></span>
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if s.show_gazelle -%}
+      <div class="sa-arc__gazelle" data-arc-gazelle>
+        <div class="sa-arc__gz-move" data-arc-gz-move>
+          {%- if s.gazelle_image != blank -%}
+            {{ s.gazelle_image | image_url: width: 800 | image_tag: loading: 'lazy', class: 'sa-arc__gz-img', alt: s.gazelle_image.alt, widths: '300, 400, 600, 800', sizes: '(min-width: 1024px) 14vw, 160px' }}
+          {%- else -%}
+            {% render 'sa-gazelle', class: 'sa-arc__gz-svg' %}
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</sa-archive-begins>
+
+{%- comment -%} theme-check-disable ExcessiveSettingsCount {%- endcomment -%}
+{% schema %}
+{
+  "name": "SA · Archive begins",
+  "class": "sa-section-archive",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Background" },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#E5E3D7" },
+    { "type": "image_picker", "id": "texture", "label": "Paper texture image (desktop)" },
+    { "type": "image_picker", "id": "texture_mobile", "label": "Paper texture image (mobile)" },
+    {
+      "type": "select", "id": "texture_blend", "label": "Texture blend", "default": "normal",
+      "options": [
+        { "value": "normal", "label": "Normal" },
+        { "value": "multiply", "label": "Multiply" },
+        { "value": "overlay", "label": "Overlay" },
+        { "value": "soft-light", "label": "Soft light" }
+      ]
+    },
+    { "type": "range", "id": "texture_opacity", "label": "Texture image opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "checkbox", "id": "paper_grain", "label": "Watercolor paper texture (built-in)", "default": true },
+    { "type": "range", "id": "paper_opacity", "label": "Paper texture strength", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 55 },
+
+    { "type": "header", "content": "Text" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#30172C" },
+    { "type": "text", "id": "script_text", "label": "Script line", "default": "The archive begins" },
+    { "type": "range", "id": "script_size", "label": "Script size (desktop, at 1920px)", "min": 40, "max": 200, "step": 2, "unit": "px", "default": 100 },
+    { "type": "range", "id": "script_size_mobile", "label": "Script size (mobile)", "min": 24, "max": 96, "step": 1, "unit": "px", "default": 55 },
+    { "type": "textarea", "id": "title", "label": "Title", "default": "With My Muse." },
+    { "type": "range", "id": "title_size", "label": "Title size (desktop, at 1920px)", "min": 24, "max": 120, "step": 1, "unit": "px", "default": 60 },
+    { "type": "range", "id": "title_letter_spacing", "label": "Title letter spacing (desktop)", "min": 0, "max": 6, "step": 0.1, "unit": "px", "default": 1.8 },
+    { "type": "range", "id": "title_size_mobile", "label": "Title size (mobile)", "min": 16, "max": 60, "step": 1, "unit": "px", "default": 33 },
+    { "type": "range", "id": "title_letter_spacing_mobile", "label": "Title letter spacing (mobile)", "min": 0, "max": 4, "step": 0.1, "unit": "px", "default": 1 },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "The first fragrance in the Scent Archives collection." },
+    { "type": "range", "id": "body_width", "label": "Text max width (desktop, at 1920px)", "min": 200, "max": 600, "step": 4, "unit": "px", "default": 340 },
+    { "type": "range", "id": "body_width_mobile", "label": "Text max width (mobile)", "min": 160, "max": 360, "step": 2, "unit": "px", "default": 260 },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "Shop the archive" },
+    { "type": "url", "id": "link", "label": "Link", "info": "Empty = all products." },
+
+    { "type": "header", "content": "Seal" },
+    { "type": "checkbox", "id": "show_seal", "label": "Show seal", "default": true },
+    { "type": "image_picker", "id": "seal_image", "label": "Custom seal image (optional)", "info": "Empty = built-in animated seal." },
+    { "type": "range", "id": "seal_width", "label": "Seal width (desktop, at 1920px)", "min": 199, "max": 499, "step": 3, "unit": "px", "default": 379 },
+    { "type": "range", "id": "seal_width_mobile", "label": "Seal width (mobile)", "min": 120, "max": 300, "step": 2, "unit": "px", "default": 200 },
+
+    { "type": "header", "content": "Gazelle" },
+    { "type": "checkbox", "id": "show_gazelle", "label": "Show gazelle with footsteps", "default": true },
+    { "type": "image_picker", "id": "gazelle_image", "label": "Custom gazelle image (optional)", "info": "Empty = built-in animated gazelle." },
+    { "type": "color", "id": "gazelle_color", "label": "Gazelle color", "default": "#30172C" },
+    { "type": "checkbox", "id": "trail_loop", "label": "Footsteps walking loop", "default": true },
+    {
+      "type": "select", "id": "gazelle_position", "label": "Position (desktop)", "default": "right",
+      "options": [
+        { "value": "right", "label": "Right" },
+        { "value": "left", "label": "Left" }
+      ]
+    },
+    { "type": "range", "id": "gazelle_width", "label": "Gazelle box width (desktop, at 1920px)", "min": 200, "max": 600, "step": 4, "unit": "px", "default": 400 },
+    { "type": "range", "id": "gazelle_right", "label": "Distance from side (desktop)", "min": 0, "max": 400, "step": 4, "unit": "px", "default": 140 },
+    { "type": "range", "id": "gazelle_bottom", "label": "Distance from bottom (desktop)", "min": 0, "max": 400, "step": 4, "unit": "px", "default": 100 },
+    { "type": "range", "id": "gazelle_width_mobile", "label": "Gazelle box width (mobile)", "min": 120, "max": 320, "step": 2, "unit": "px", "default": 220 },
+
+    { "type": "header", "content": "Container" },
+    { "type": "checkbox", "id": "full_width", "label": "Full width content", "default": false },
+    { "type": "range", "id": "max_width", "label": "Content max width", "min": 960, "max": 2560, "step": 20, "unit": "px", "default": 1920 },
+    { "type": "range", "id": "column_width", "label": "Text column width (desktop, at 1920px)", "min": 300, "max": 900, "step": 6, "unit": "px", "default": 600 },
+
+    { "type": "header", "content": "Spacing — desktop (at 1920px)" },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 166 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 400, "step": 4, "unit": "px", "default": 208 },
+    { "type": "range", "id": "gap_title", "label": "Script → title", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "gap_seal", "label": "Title → seal", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 74 },
+    { "type": "range", "id": "gap_body", "label": "Seal → text", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 74 },
+    { "type": "range", "id": "gap_link", "label": "Text → link", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 16 },
+
+    { "type": "header", "content": "Spacing — mobile" },
+    { "type": "range", "id": "padding_top_mobile", "label": "Top padding", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Bottom padding", "min": 0, "max": 160, "step": 2, "unit": "px", "default": 50 },
+    { "type": "range", "id": "padding_x_mobile", "label": "Side padding", "min": 0, "max": 60, "step": 1, "unit": "px", "default": 24 },
+    { "type": "range", "id": "gap_title_mobile", "label": "Script → title", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "gap_seal_mobile", "label": "Title → seal", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 32 },
+    { "type": "range", "id": "gap_body_mobile", "label": "Seal → text", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 32 },
+    { "type": "range", "id": "gap_link_mobile", "label": "Text → link", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 16 },
+    { "type": "range", "id": "gap_gazelle_mobile", "label": "Link → gazelle", "min": 0, "max": 80, "step": 1, "unit": "px", "default": 20 }
+  ],
+  "presets": [{ "name": "SA · Archive begins" }]
+}
+{% endschema %}

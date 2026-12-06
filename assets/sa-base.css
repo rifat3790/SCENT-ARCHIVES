@@ -1,0 +1,235 @@
+/* ==========================================================================
+   Scent Archives — base layer (tokens, container, smooth scroll, cursor)
+   ========================================================================== */
+:root {
+  --sa-max: 1920px;
+  --sa-gutter: 60px;
+  --sa-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --sa-ease-inout: cubic-bezier(.76, 0, .24, 1);
+  --sa-ease-mist: cubic-bezier(.33, 0, .15, 1);
+  --sa-header-height: 90px;
+}
+@media (max-width: 1023px) { :root { --sa-gutter: 40px; } }
+@media (max-width: 767px)  { :root { --sa-gutter: 20px; --sa-header-height: 68px; } }
+
+.sa-container {
+  width: 100%;
+  max-width: var(--sa-max);
+  margin-inline: auto;
+  padding-inline: var(--sa-gutter);
+  box-sizing: border-box;
+}
+
+.sa-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+html.sa-lock, html.sa-lock body { overflow: hidden; }
+
+/* Shared underline-wipe link */
+.sa-line {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+.sa-line::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform .6s var(--sa-ease-out);
+}
+@media (hover: hover) {
+  .sa-line:hover::after,
+  .sa-line:focus-visible::after { transform: scaleX(1); transform-origin: left center; }
+}
+.sa-line[aria-current="page"]::after { transform: scaleX(1); }
+
+/* --------------------------------------------------------------------------
+   Custom cursor
+   -------------------------------------------------------------------------- */
+.sa-cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  color: var(--sa-beige);
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.sa-cursor.is-visible { opacity: 1; }
+.sa-cursor__dot,
+.sa-cursor__ring {
+  position: absolute;
+  top: 0; left: 0;
+  border-radius: 50%;
+  will-change: transform;
+}
+.sa-cursor__dot {
+  width: 6px; height: 6px;
+  margin: -3px 0 0 -3px;
+  background: currentColor;
+  transition: scale .35s var(--sa-ease-out), opacity .25s ease;
+}
+.sa-cursor__ring {
+  width: 38px; height: 38px;
+  margin: -19px 0 0 -19px;
+}
+.sa-cursor__ring-inner {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  transition: scale .55s var(--sa-ease-out), background-color .4s ease, border-color .4s ease, opacity .3s ease;
+}
+.sa-cursor__label {
+  font-family: var(--sa-font-script);
+  font-size: 7px;
+  line-height: 1;
+  color: var(--sa-beige);
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity .3s ease;
+}
+.sa-cursor.is-link .sa-cursor__ring-inner { scale: 1.7; }
+.sa-cursor.is-link .sa-cursor__dot { scale: 0; }
+.sa-cursor.is-label { mix-blend-mode: normal; }
+.sa-cursor.is-label .sa-cursor__ring-inner { scale: 2.5; background: var(--sa-cocoa); border-color: transparent; }
+.sa-cursor.is-label .sa-cursor__label { opacity: 1; }
+.sa-cursor.is-label .sa-cursor__dot { scale: 0; }
+.sa-cursor.is-text .sa-cursor__ring-inner { opacity: 0; }
+.sa-cursor.is-text .sa-cursor__dot { opacity: 0; }
+.sa-cursor.is-down .sa-cursor__ring-inner { scale: .8; }
+.sa-cursor.is-link.is-down .sa-cursor__ring-inner { scale: 1.4; }
+
+html.sa-has-cursor,
+html.sa-has-cursor body,
+html.sa-has-cursor a,
+html.sa-has-cursor button,
+html.sa-has-cursor [role="button"],
+html.sa-has-cursor label,
+html.sa-has-cursor summary { cursor: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-cursor { display: none !important; }
+}
+
+/* --------------------------------------------------------------------------
+   Shared design units
+   --u = 1px at a 1920 viewport, scales down below (Figma desktop frame)
+   -------------------------------------------------------------------------- */
+:root { --u: min(1px, calc(100vw / 1920)); }
+
+/* Theme heading colors must not leak into SA sections */
+:is(.sa-hero, .sa-story, .sa-feat, .sa-header, [data-sa-section]) :is(h1, h2, h3, h4, h5, h6) { color: inherit; }
+
+/* Keep manual line breaks; SA.fit shrinks the font when a line is too wide */
+[data-sa-fit] { white-space: nowrap; }
+
+/* Handwriting mask used by [data-sa-script] */
+[data-sa-script] {
+  --p: 130%;
+  display: inline-block;
+  padding: .3em .18em .22em;
+  margin: -.3em -.18em -.22em;
+  -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--p) - 30%), transparent var(--p));
+  mask-image: linear-gradient(100deg, #000 calc(var(--p) - 30%), transparent var(--p));
+}
+[data-sa-script].is-written { -webkit-mask-image: none; mask-image: none; }
+
+/* Hidden only until the engine sets its own states (no flash) */
+.sa-preload [data-sa-section] [data-sa-fade],
+.sa-preload [data-sa-section] [data-sa-lines],
+.sa-preload [data-sa-section] [data-sa-reveal],
+.sa-preload [data-sa-section] [data-sa-item],
+.sa-preload [data-sa-section] [data-sa-script] { opacity: 0; }
+
+/* Arrow link with underline (Explore / View) */
+.sa-arrow-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--al-gap, 8px);
+  padding-bottom: var(--al-pb, 2px);
+  color: inherit;
+  text-decoration: none;
+  font-family: var(--sa-font-sans);
+  font-weight: 400;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.sa-arrow-link__icon { flex: none; display: block; transition: transform .6s var(--sa-ease-out); }
+.sa-arrow-link__line {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  overflow: hidden;
+}
+.sa-arrow-link__line::before {
+  content: "";
+  position: absolute; inset: 0;
+  background: currentColor;
+}
+@media (hover: hover) {
+  .sa-arrow-link:hover .sa-arrow-link__icon { transform: translateX(4px); }
+  .sa-arrow-link:hover .sa-arrow-link__line::before { animation: sa-wipe .9s var(--sa-ease-inout); }
+}
+.sa-arrow-link:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
+@keyframes sa-wipe {
+  0% { transform: scaleX(1); transform-origin: right center; }
+  45% { transform: scaleX(0); transform-origin: right center; }
+  46% { transform: scaleX(0); transform-origin: left center; }
+  100% { transform: scaleX(1); transform-origin: left center; }
+}
+
+/* Generated textures */
+.sa-noise,
+.sa-paper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.sa-noise {
+  opacity: var(--noise-o, .04);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.25' numOctaves='3' stitchTiles='stitch' seed='750' result='t'/%3E%3CfeColorMatrix in='t' type='luminanceToAlpha' result='l'/%3E%3CfeComponentTransfer in='l' result='a'%3E%3CfeFuncA type='discrete' tableValues='1 0'/%3E%3C/feComponentTransfer%3E%3CfeFlood flood-color='%23E1DFD1'/%3E%3CfeComposite operator='in' in2='a'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.sa-paper {
+  /* Pre-baked watercolor paper (black + alpha = multiply look without a blend layer) */
+  opacity: var(--paper-o, .55);
+  background: url("sa-paper.webp") 0 0 / 700px 700px repeat;
+}
+.sa-texture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  mix-blend-mode: var(--tex-blend, multiply);
+  opacity: var(--tex-o, 1);
+}
+
+/* Gazelle footsteps trail (desktop mouse) */
+.sa-trail {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2147482999;
+  pointer-events: none;
+}
