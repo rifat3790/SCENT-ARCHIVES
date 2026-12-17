@@ -22,6 +22,7 @@
         "grain_opacity": 7,
         "full_bleed": true,
         "text_color": "#e5e3d7",
+        "header_text_color": "",
         "trail_color": "#af9667",
         "align_desktop": "center",
         "script_text": "The collection",
@@ -66,7 +67,9 @@
         "gap_eyebrow_mobile": 16,
         "enable_intro": true,
         "scroll_parallax": true,
-        "mouse_parallax": true
+        "mouse_parallax": true,
+        "min_height": 0,
+        "image_pos_y": 50
       }
     },
     "sa_shop_entries": {
@@ -98,11 +101,11 @@
         "list_heading_override": "",
         "auto_archive_label": true,
         "missing_product_msg": "Please assign a product to enable Add to Bag.",
+        "show_image_border": true,
         "bg_color": "#e5e3d7",
         "text_color": "#342209",
         "gold_color": "#af9667",
         "btn_text_color": "#e5e3d7",
-        "show_image_border": false,
         "show_paper": true,
         "paper_opacity": 55,
         "show_texture": false,
@@ -111,9 +114,11 @@
         "pb": 140,
         "px": 60,
         "entry_gap": 100,
+        "gap_script": -10,
         "pt_mob": 60,
         "pb_mob": 60,
-        "px_mob": 24
+        "px_mob": 24,
+        "gap_script_mob": -6
       }
     },
     "sa_marquee": {

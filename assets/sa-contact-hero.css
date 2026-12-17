@@ -1,0 +1,185 @@
+/* ==========================================================================
+   SA · Contact Hero ("Get in touch · CONTACT US")
+   Desktop (>= 1024px) scales from Figma 1920px (--u), 559u height + right blurred shell.
+   Mobile & Tablet (<= 1023px) scales from Figma 390px (--mu).
+   ========================================================================== */
+
+.sa-ch {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--ch-bg, #30172C);
+  color: var(--ch-text, #E5E3D7);
+  font-family: var(--sa-font-sans, 'Arimo', sans-serif);
+  isolation: isolate;
+}
+
+.sa-ch__noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27320%27%20height=%27320%27%3E%3Cfilter%20id=%27n%27%20x=%270%27%20y=%270%27%20width=%27100%25%27%20height=%27100%25%27%20color-interpolation-filters=%27sRGB%27%3E%3CfeTurbulence%20type=%27fractalNoise%27%20baseFrequency=%270.25%200.25%27%20stitchTiles=%27stitch%27%20numOctaves=%273%27%20seed=%27750%27%20result=%27noise%27/%3E%3CfeColorMatrix%20in=%27noise%27%20type=%27luminanceToAlpha%27%20result=%27alphaNoise%27/%3E%3CfeComponentTransfer%20in=%27alphaNoise%27%20result=%27coloredNoise1%27%3E%3CfeFuncA%20type=%27discrete%27%20tableValues=%271%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%201%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%27/%3E%3C/feComponentTransfer%3E%3CfeFlood%20flood-color=%27%23E1DFD1%27%20flood-opacity=%270.04%27%20result=%27color1Flood%27/%3E%3CfeComposite%20operator=%27in%27%20in=%27color1Flood%27%20in2=%27coloredNoise1%27/%3E%3C/filter%3E%3Crect%20width=%27100%25%27%20height=%27100%25%27%20filter=%27url(%23n)%27/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 320px 320px;
+}
+
+.sa-ch__stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--sa-max, 1920px);
+  margin-inline: auto;
+  min-height: calc(var(--ch-min-h, 559) * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.sa-ch__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: calc(var(--ch-pt, 196) * var(--u))
+           calc(var(--ch-px, 60) * var(--u))
+           calc(var(--ch-pb, 130) * var(--u));
+  box-sizing: border-box;
+}
+
+.sa-ch__script {
+  margin: 0;
+  padding: 0;
+  font-family: var(--sa-font-script, 'Bickham Script Pro', cursive);
+  font-weight: 400;
+  font-style: normal;
+  font-size: max(40px, calc(var(--ch-script, 80) * var(--u)));
+  line-height: 0.9; /* 72px at 80px */
+  text-align: center;
+  color: inherit;
+  white-space: nowrap;
+}
+
+.sa-ch__heading {
+  margin: calc(var(--ch-g-script, 0) * var(--u)) 0 0;
+  padding: 0;
+  max-width: 100%;
+  font-family: var(--sa-font-sans, 'Arimo', sans-serif);
+  font-weight: 400;
+  font-style: normal;
+  font-size: max(36px, calc(var(--ch-h, 72) * var(--u)));
+  line-height: 0.90278; /* 65px at 72px */
+  letter-spacing: 0.03056em; /* 2.2px at 72px */
+  text-align: center;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.sa-ch__heading > div {
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+}
+
+.sa-ch__body {
+  margin: calc(var(--ch-g-body, 32) * var(--u)) 0 0;
+  width: calc(var(--ch-body-w, 644) / var(--ch-body, 18) * 1em);
+  max-width: 100%;
+  font-family: var(--sa-font-sans, 'Arimo', sans-serif);
+  font-weight: 400;
+  font-style: normal;
+  font-size: max(13px, calc(var(--ch-body, 18) * var(--u)));
+  line-height: 1.61111; /* 29px at 18px */
+  letter-spacing: 0.02778em; /* 0.5px at 18px */
+  text-align: center;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.sa-ch__body > div {
+  padding-block: 0.05em;
+  margin-block: -0.05em;
+}
+
+/* ─── Right Decorative Shell / Blurred Artwork (Desktop & Tablet) ─── */
+.sa-ch__decor {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: calc(var(--ch-decor-w, 415) * var(--u));
+  aspect-ratio: 84 / 67;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sa-ch__decor-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  opacity: var(--ch-decor-o, 1);
+  filter: blur(var(--ch-decor-blur, 2px));
+}
+
+/* ==========================================================================
+   Mobile & Tablet (<= 1023px — Figma 390px frame via --mu)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .sa-ch {
+    container-type: inline-size;
+    --mu: min(1.2px, calc(100vw / 390));
+    --mu: min(1.2px, calc(100cqw / 390));
+  }
+
+  .sa-ch__stage {
+    min-height: 0;
+  }
+
+  .sa-ch__inner {
+    padding: calc(var(--sa-header-height, 68px) + var(--ch-pt-m, 40) * var(--mu))
+             calc(var(--ch-px-m, 24) * var(--mu))
+             calc(var(--ch-pb-m, 40) * var(--mu));
+  }
+
+  .sa-ch__script {
+    font-size: calc(var(--ch-script-m, 35) * var(--mu));
+    line-height: 0.9; /* 31.5px at 35px */
+  }
+
+  .sa-ch__heading {
+    margin-top: 0;
+    font-size: calc(var(--ch-h-m, 34) * var(--mu));
+    line-height: 1; /* 34px at 34px */
+    letter-spacing: 0;
+  }
+
+  .sa-ch__body {
+    margin-top: calc(var(--ch-g-body-m, 20) * var(--mu));
+    width: calc(var(--ch-body-w-m, 320) * var(--mu));
+    max-width: 100%;
+    font-size: calc(var(--ch-body-m, 13) * var(--mu));
+    line-height: 1.61538; /* 21px at 13px */
+    letter-spacing: 0.03077em; /* 0.4px at 13px */
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .sa-ch__inner {
+    max-width: 600px;
+    padding-top: calc(var(--sa-header-height, 74px) + 44px);
+    padding-bottom: 48px;
+  }
+}
+
+@media (max-width: 767px) {
+  .sa-ch__decor {
+    display: none;
+  }
+}

@@ -236,6 +236,7 @@ html.sa-has-cursor summary { cursor: none; }
 
 /* Custom SA pages control their own bottom spacing flush against SA · Footer */
 .template-page #MainContent:has([data-sa-section]),
+.template-product #MainContent:has([data-sa-section]),
 body.template-page.shop #MainContent {
   padding-bottom: 0;
 }

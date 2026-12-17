@@ -1,0 +1,575 @@
+{%- comment -%}
+  Scent Archives — Main Product Section ("Archive 01 · My Muse")
+  100% dynamic Shopify product gallery, variants, quantity stepper, Minimog AJAX bag,
+  olfactory pyramid & animated accordions matched pixel-for-pixel to Figma.
+{%- endcomment -%}
+{{ 'sa-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-product.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-pd-' | append: section.id
+  assign p = product
+  if p == blank and s.fallback_product != blank
+    assign p = s.fallback_product
+  endif
+
+  assign current_variant = p.selected_or_first_available_variant
+
+  assign title_text = s.title_override
+  if title_text == blank and p != blank
+    assign title_text = p.title
+  endif
+  if title_text == blank
+    assign title_text = 'MY MUSE'
+  endif
+
+  assign script_label = s.script_label
+  if p != blank and p.metafields.custom.archive_label != blank
+    assign script_label = p.metafields.custom.archive_label.value
+  endif
+
+  assign meta_text = s.meta_text
+  if p != blank and p.metafields.custom.meta != blank
+    assign meta_text = p.metafields.custom.meta.value
+  endif
+
+  assign notes_line = s.notes_line
+  if p != blank and p.metafields.custom.notes_summary != blank
+    assign notes_line = p.metafields.custom.notes_summary.value
+  endif
+
+  assign intro_text = s.intro_text
+  if p != blank and p.metafields.custom.short_description != blank
+    assign intro_text = p.metafields.custom.short_description.value
+  elsif intro_text == blank and p != blank and p.description != blank
+    assign intro_text = p.description | strip_html | truncatewords: 38
+  endif
+
+  assign top_val = s.top_value
+  if p != blank and p.metafields.custom.top_notes != blank
+    assign top_val = p.metafields.custom.top_notes.value
+  endif
+  assign heart_val = s.heart_value
+  if p != blank and p.metafields.custom.heart_notes != blank
+    assign heart_val = p.metafields.custom.heart_notes.value
+  endif
+  assign base_val = s.base_value
+  if p != blank and p.metafields.custom.base_notes != blank
+    assign base_val = p.metafields.custom.base_notes.value
+  endif
+
+  if current_variant != blank
+    assign price_amount = current_variant.price | money_without_currency | remove: '.00'
+    assign price_display = cart.currency.iso_code | append: ' ' | append: price_amount
+  elsif p != blank
+    assign price_amount = p.price | money_without_currency | remove: '.00'
+    assign price_display = cart.currency.iso_code | append: ' ' | append: price_amount
+  else
+    assign price_display = s.fallback_price
+  endif
+
+  assign media_images = p.images
+  assign slide_count = media_images.size
+  if p == blank or slide_count == 0
+    if p != blank and p.featured_image != blank
+      assign slide_count = 1
+    else
+      assign slide_count = 3
+    endif
+  endif
+
+  assign show_controls = false
+  if slide_count > 1 or s.always_show_gallery_controls
+    assign show_controls = true
+  endif
+
+  assign is_available = true
+  if p != blank and current_variant != blank
+    assign is_available = current_variant.available
+  elsif p != blank
+    assign is_available = p.available
+  endif
+
+  assign use_sticky = true
+  if s.sticky_desktop == false
+    assign use_sticky = false
+  endif
+-%}
+
+<sa-product
+  id="{{ uid }}"
+  class="sa-pd sa-section{% if s.show_image_border %} sa-pd--img-border{% endif %}{% if use_sticky %} sa-pd--sticky{% endif %}"
+  data-sa-section
+  data-sa-trail="{{ s.text_color }}"
+  data-history-state="{{ s.enable_history_state }}"
+  data-single-accordion="{{ s.single_accordion }}"
+  style="
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --sa-pd-bg: {{ s.bg_color }};
+    --sa-pd-text: {{ s.text_color }};
+    --sa-pd-accent: {{ s.gold_color }};
+    --sa-pd-btn-fg: {{ s.btn_text_color }};
+    --sa-pd-paper-op: {{ s.paper_opacity | divided_by: 100.0 }};
+    --sa-pd-pt: {{ s.pt }};
+    --sa-pd-pb: {{ s.pb }};
+    --sa-pd-px: {{ s.px }};
+    --sa-pd-pb-mob: {{ s.pb_mob }};
+    --sa-pd-gap-script: {{ s.gap_script }};
+    --sa-pd-gap-script-mob: {{ s.gap_script_mob }};
+  "
+>
+  {%- unless s.show_noise == false -%}
+    <span class="sa-pd__noise" aria-hidden="true"></span>
+  {%- endunless -%}
+
+  {%- if s.show_paper -%}
+    <span class="sa-paper sa-pd__bg-tex" aria-hidden="true"></span>
+  {%- endif -%}
+
+  {%- if s.show_texture -%}
+    <span class="sa-texture" aria-hidden="true"></span>
+  {%- endif -%}
+
+  <div class="sa-pd__wrap">
+    <div class="sa-pd__grid">
+      <!-- Left Column: Interactive Product Gallery -->
+      <div class="sa-pd__gallery-col">
+        <div
+          class="sa-pd__gallery-frame"
+          data-sa-pd-gallery
+          data-sa-reveal
+          data-delay="0.05"
+          tabindex="0"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="{{ title_text | escape }} gallery"
+        >
+          <span class="sa-pd__gallery-scale" data-sa-reveal-inner>
+            <div class="sa-pd__slides" data-sa-pd-slides>
+              {%- if media_images != blank and media_images.size > 0 -%}
+                {%- for img in media_images -%}
+                  <div class="sa-pd__slide" data-sa-pd-slide data-media-id="{{ img.id }}">
+                    {%- liquid
+                      assign load_mode = 'lazy'
+                      assign prio_mode = 'auto'
+                      if forloop.first
+                        assign load_mode = 'eager'
+                        assign prio_mode = 'high'
+                      endif
+                      assign img_alt = img.alt | default: title_text | escape
+                    -%}
+                    {{
+                      img
+                      | image_url: width: 1600
+                      | image_tag:
+                        class: 'sa-pd__slide-img',
+                        loading: load_mode,
+                        fetchpriority: prio_mode,
+                        widths: '400, 600, 800, 1000, 1200, 1600',
+                        sizes: '(min-width: 1024px) 45vw, 100vw',
+                        alt: img_alt
+                    }}
+                  </div>
+                {%- endfor -%}
+              {%- elsif p != blank and p.featured_image != blank -%}
+                {%- assign feat_alt = p.featured_image.alt | default: title_text | escape -%}
+                <div class="sa-pd__slide" data-sa-pd-slide data-media-id="{{ p.featured_image.id }}">
+                  {{
+                    p.featured_image
+                    | image_url: width: 1600
+                    | image_tag:
+                      class: 'sa-pd__slide-img',
+                      loading: 'eager',
+                      fetchpriority: 'high',
+                      widths: '400, 600, 800, 1000, 1200, 1600',
+                      sizes: '(min-width: 1024px) 45vw, 100vw',
+                      alt: feat_alt
+                  }}
+                </div>
+              {%- else -%}
+                {%- for idx in (1..3) -%}
+                  <div class="sa-pd__slide" data-sa-pd-slide>
+                    {{ 'product-1' | placeholder_svg_tag: 'sa-pd__slide-placeholder' }}
+                  </div>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
+          </span>
+
+          {%- if show_controls and slide_count > 1 -%}
+            <button
+              type="button"
+              class="sa-pd__arrow sa-pd__arrow--prev"
+              data-sa-pd-prev
+              aria-label="Previous product image"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M12.5 4.5L7 10L12.5 15.5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#342209"/>
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="sa-pd__arrow sa-pd__arrow--next"
+              data-sa-pd-next
+              aria-label="Next product image"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M7.5 4.5L13 10L7.5 15.5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" stroke="#342209"/>
+              </svg>
+            </button>
+          {%- endif -%}
+        </div>
+
+        {%- if show_controls -%}
+          <div class="sa-pd__gallery-nav" data-sa-fade data-y="10" data-delay="0.2">
+            <div class="sa-pd__bars" role="tablist" aria-label="Image slides">
+              {%- for i in (1..slide_count) -%}
+                {%- assign zero_i = i | prepend: '0' | slice: -2, 2 -%}
+                <button
+                  type="button"
+                  class="sa-pd__bar-btn{% if forloop.first %} is-active{% endif %}"
+                  data-sa-pd-bar="{{ forloop.index0 }}"
+                  aria-label="Go to image {{ zero_i }}"
+                  {% if forloop.first %}aria-current="true"{% endif %}
+                >
+                  <span class="sa-pd__bar"></span>
+                </button>
+              {%- endfor -%}
+            </div>
+            {%- assign count_pad = slide_count | prepend: '0' | slice: -2, 2 -%}
+            <p class="sa-pd__counter" data-sa-pd-counter aria-live="polite">01 / {{ count_pad }}</p>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Right Column: Fragrance Information, Purchase Controls & Accordions -->
+      <div class="sa-pd__info-col">
+        <div class="sa-pd__head">
+          {%- if script_label != blank -%}
+            <p class="sa-pd__script">
+              <span data-sa-script data-delay="0.1">{{ script_label | escape }}</span>
+            </p>
+          {%- endif -%}
+
+          <h1 class="sa-pd__title" data-sa-lines data-delay="0.24">{{ title_text | escape }}</h1>
+
+          <div class="sa-pd__head-rule" data-sa-line data-delay="0.34" aria-hidden="true"></div>
+
+          {%- if meta_text != blank -%}
+            <p class="sa-pd__meta" data-sa-fade data-y="10" data-delay="0.38">{{ meta_text | escape }}</p>
+          {%- endif -%}
+
+          {%- if notes_line != blank -%}
+            {%- assign notes_tokens = notes_line | split: '·' -%}
+            <p class="sa-pd__notes-line" data-sa-stagger data-delay="0.44" data-stagger="0.08">
+              {%- for tok in notes_tokens -%}
+                <span class="sa-pd__note-tok" data-sa-item>{{ tok | strip | escape }}</span>
+                {%- unless forloop.last -%}<span class="sa-pd__note-dot" data-sa-item aria-hidden="true">·</span>{%- endunless -%}
+              {%- endfor -%}
+            </p>
+          {%- endif -%}
+        </div>
+
+        <div class="sa-pd__price-block">
+          {%- if price_display != blank -%}
+            <p class="sa-pd__price" data-sa-fade data-y="10" data-delay="0.50">
+              <span data-sa-pd-price data-sa-count data-delay="0.50">{{ price_display | escape }}</span>
+            </p>
+          {%- endif -%}
+
+          {%- if intro_text != blank -%}
+            <p class="sa-pd__intro" data-sa-lines data-delay="0.56" data-stagger="0.06">{{ intro_text | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        {%- if top_val != blank or heart_val != blank or base_val != blank -%}
+          <div class="sa-pd__pyramid" data-sa-stagger data-delay="0.62" data-stagger="0.08">
+            {%- if top_val != blank -%}
+              <div class="sa-pd__tier" data-sa-item>
+                <span class="sa-pd__tier-label">{{ s.top_label | escape }}</span>
+                <span class="sa-pd__tier-val">{{ top_val | escape }}</span>
+              </div>
+            {%- endif -%}
+            {%- if heart_val != blank -%}
+              <div class="sa-pd__tier" data-sa-item>
+                <span class="sa-pd__tier-label">{{ s.heart_label | escape }}</span>
+                <span class="sa-pd__tier-val">{{ heart_val | escape }}</span>
+              </div>
+            {%- endif -%}
+            {%- if base_val != blank -%}
+              <div class="sa-pd__tier" data-sa-item>
+                <span class="sa-pd__tier-label">{{ s.base_label | escape }}</span>
+                <span class="sa-pd__tier-val">{{ base_val | escape }}</span>
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if p != blank and p.has_only_default_variant == false -%}
+          <div class="sa-pd__variants" data-sa-fade data-y="12" data-delay="0.68">
+            {%- for opt in p.options_with_values -%}
+              <div class="sa-pd__opt-group" data-sa-pd-opt-group="{{ forloop.index0 }}">
+                <span class="sa-pd__opt-label">{{ opt.name | escape }}</span>
+                <div class="sa-pd__opt-list">
+                  {%- for val in opt.values -%}
+                    {%- assign active_opt = false -%}
+                    {%- if opt.selected_value == val -%}{%- assign active_opt = true -%}{%- endif -%}
+                    <button
+                      type="button"
+                      class="sa-pd__opt-btn{% if active_opt %} is-active{% endif %}"
+                      data-opt-val="{{ val | escape }}"
+                      aria-pressed="{{ active_opt }}"
+                    >
+                      {{ val | escape }}
+                    </button>
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          <script type="application/json" data-sa-pd-variants-json>
+            [
+              {%- for v in p.variants -%}
+                {%- assign v_amt = v.price | money_without_currency | remove: '.00' -%}
+                {%- assign v_price = cart.currency.iso_code | append: ' ' | append: v_amt -%}
+                {
+                  "id": {{ v.id }},
+                  "available": {{ v.available | json }},
+                  "options": {{ v.options | json }},
+                  "priceFormatted": {{ v_price | json }},
+                  "mediaId": {{ v.featured_media.id | default: 'null' }}
+                }{% unless forloop.last %},{% endunless %}
+              {%- endfor -%}
+            ]
+          </script>
+        {%- endif -%}
+
+        <form
+          action="{{ routes.cart_add_url }}"
+          method="post"
+          class="sa-pd__form"
+          data-sa-pd-form
+          data-missing-msg="{{ s.missing_product_msg | escape }}"
+          data-sa-fade
+          data-y="14"
+          data-delay="0.72"
+          novalidate
+        >
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+          <input type="hidden" name="quantity" value="1" data-sa-pd-qty-input>
+
+          <div class="sa-pd__action-row">
+            <div class="sa-pd__qty-box" aria-label="Quantity selector">
+              <button
+                type="button"
+                class="sa-pd__qty-btn"
+                data-sa-pd-qty-minus
+                aria-label="Decrease quantity"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20 12H4" stroke-width="2" stroke-linecap="round" stroke="#342209"/>
+                </svg>
+                <span class="sa-pd__qty-glyph" aria-hidden="true">–</span>
+              </button>
+
+              <span class="sa-pd__qty-val" data-sa-pd-qty-val aria-live="polite">01</span>
+
+              <button
+                type="button"
+                class="sa-pd__qty-btn"
+                data-sa-pd-qty-plus
+                aria-label="Increase quantity"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 20V12M12 12V4M12 12H20M12 12H4" stroke-width="2" stroke-linecap="round" stroke="#342209"/>
+                </svg>
+                <span class="sa-pd__qty-glyph" aria-hidden="true">+</span>
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              class="sa-pd__atc-btn"
+              data-sa-pd-atc
+              data-sa-magnetic="0.16"
+              data-add-label="{{ s.atc_label | escape }}"
+              data-soldout-label="{{ s.soldout_label | escape }}"
+              data-unavailable-label="{{ s.unavailable_label | escape }}"
+              {% unless is_available %}disabled{% endunless %}
+            >
+              <span class="sa-pd__btn-label">
+                {%- if is_available -%}{{ s.atc_label | escape }}{%- else -%}{{ s.soldout_label | escape }}{%- endif -%}
+              </span>
+              <span class="sa-pd__btn-spinner" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" opacity="0.25"/>
+                  <path d="M21 12a9 9 0 0 1-9 9"/>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <p class="sa-pd__feedback" data-sa-pd-feedback role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="sa-pd__mob-action-rule" aria-hidden="true"></div>
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="sa-pd__accordions" data-sa-fade data-y="14" data-delay="0.78">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'accordion' -%}
+                {%- liquid
+                  assign bs = block.settings
+                  assign is_open = bs.open_default
+                  assign panel_id = 'sa-pd-acc-' | append: section.id | append: '-' | append: block.id
+                  assign acc_body = bs.content
+                  if bs.use_product_description and p != blank and p.description != blank
+                    assign acc_body = p.description
+                  endif
+                -%}
+                <div
+                  class="sa-pd__acc-item{% if is_open %} is-open{% endif %}"
+                  data-sa-pd-acc-item
+                  {{ block.shopify_attributes }}
+                >
+                  <button
+                    type="button"
+                    class="sa-pd__acc-btn"
+                    data-sa-pd-acc-btn
+                    aria-expanded="{% if is_open %}true{% else %}false{% endif %}"
+                    aria-controls="{{ panel_id }}"
+                  >
+                    <span class="sa-pd__acc-title">{{ bs.title | escape }}</span>
+                    <span class="sa-pd__acc-icon" aria-hidden="true">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path class="sa-pd__acc-vert" d="M12 20V4" stroke-width="2" stroke-linecap="round" stroke="#342209"/>
+                        <path d="M20 12H4" stroke-width="2" stroke-linecap="round" stroke="#342209"/>
+                      </svg>
+                    </span>
+                  </button>
+
+                  <div
+                    id="{{ panel_id }}"
+                    class="sa-pd__acc-panel"
+                    data-sa-pd-acc-panel
+                    {% unless is_open %}hidden{% endunless %}
+                  >
+                    <div class="sa-pd__acc-body rte">
+                      {{ acc_body }}
+                    </div>
+                  </div>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</sa-product>
+
+{%- comment -%} theme-check-disable ExcessiveSettingsCount {%- endcomment -%}
+{% schema %}
+{
+  "name": "SA · Product",
+  "class": "sa-section-product",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Product data" },
+    { "type": "product", "id": "fallback_product", "label": "Preview product (if viewed outside a product page)" },
+    { "type": "checkbox", "id": "enable_history_state", "label": "Update URL when variant changes", "default": true },
+    { "type": "text", "id": "script_label", "label": "Script eyebrow (Archive 01)", "default": "Archive 01", "info": "Product metafield custom.archive_label overrides if set." },
+    { "type": "text", "id": "title_override", "label": "Custom title override (optional)", "info": "Leave blank to use Shopify product title." },
+    { "type": "text", "id": "meta_text", "label": "Concentration / size line", "default": "Eau de Parfum   ·   50 ML / 1.7 FL. OZ.", "info": "Metafield custom.meta overrides if set." },
+    { "type": "text", "id": "notes_line", "label": "Mood summary line", "default": "Warm   ·   Creamy   ·   Woody", "info": "Separate with middle dots (·). Metafield custom.notes_summary overrides if set." },
+    { "type": "text", "id": "fallback_price", "label": "Fallback price text (empty preview)", "default": "AED 149" },
+    { "type": "textarea", "id": "intro_text", "label": "Editorial intro text", "default": "My Muse opens with fresh cardamom woven into a warm, creamy accord. Tobacco and amber bring a deeper warmth, melting into soft vanilla and powdery musk with a velvety finish.", "info": "Metafield custom.short_description overrides if set. Blank = Shopify product description excerpt." },
+
+    { "type": "header", "content": "Olfactory pyramid" },
+    { "type": "text", "id": "top_label", "label": "First note label", "default": "Top" },
+    { "type": "text", "id": "top_value", "label": "First note value", "default": "Cardamom, warm woods", "info": "Metafield custom.top_notes overrides if set." },
+    { "type": "text", "id": "heart_label", "label": "Second note label", "default": "Heart" },
+    { "type": "text", "id": "heart_value", "label": "Second note value", "default": "Tobacco, amber", "info": "Metafield custom.heart_notes overrides if set." },
+    { "type": "text", "id": "base_label", "label": "Third note label", "default": "Base" },
+    { "type": "text", "id": "base_value", "label": "Third note value", "default": "Vanilla, powdery musk", "info": "Metafield custom.base_notes overrides if set." },
+
+    { "type": "header", "content": "Gallery & buttons" },
+    { "type": "checkbox", "id": "show_image_border", "label": "Show gallery image border", "default": false, "info": "Off by default for images that already contain a border frame." },
+    { "type": "checkbox", "id": "always_show_gallery_controls", "label": "Show pagination bar even for 1 image", "default": false },
+    { "type": "text", "id": "atc_label", "label": "Add to bag button text", "default": "ADD TO BAG" },
+    { "type": "text", "id": "soldout_label", "label": "Sold out button text", "default": "SOLD OUT" },
+    { "type": "text", "id": "unavailable_label", "label": "Unavailable button text", "default": "UNAVAILABLE" },
+    { "type": "text", "id": "missing_product_msg", "label": "Missing product feedback", "default": "Please select an available variant." },
+    { "type": "checkbox", "id": "single_accordion", "label": "Close other accordions when opening one", "default": false },
+
+    { "type": "header", "content": "Colors & paper texture" },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#E5E3D7" },
+    { "type": "color", "id": "text_color", "label": "Primary ink color", "default": "#342209" },
+    { "type": "color", "id": "gold_color", "label": "Notes gold color", "default": "#AF9667" },
+    { "type": "color", "id": "btn_text_color", "label": "Button text color", "default": "#E5E3D7" },
+    { "type": "checkbox", "id": "show_noise", "label": "Subtle grain texture (Figma)", "default": true },
+    { "type": "checkbox", "id": "show_paper", "label": "Watercolor paper texture", "default": false },
+    { "type": "range", "id": "paper_opacity", "label": "Paper texture strength", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 55 },
+    { "type": "checkbox", "id": "show_texture", "label": "Show additional texture layer", "default": false },
+
+    { "type": "header", "content": "Container & spacing (Figma 1920px / 390px)" },
+    { "type": "checkbox", "id": "sticky_desktop", "label": "Keep shorter column sticky while scrolling (desktop)", "default": true },
+    { "type": "checkbox", "id": "full_width", "label": "Full width content", "default": false },
+    { "type": "range", "id": "max_width", "label": "Content max width", "min": 960, "max": 2560, "step": 20, "unit": "px", "default": 1920 },
+    { "type": "range", "id": "pt", "label": "Top padding (desktop, at 1920px)", "min": 0, "max": 200, "step": 2, "unit": "px", "default": 66 },
+    { "type": "range", "id": "pb", "label": "Bottom padding (desktop, at 1920px)", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 140 },
+    { "type": "range", "id": "px", "label": "Side padding (desktop, at 1920px)", "min": 0, "max": 160, "step": 4, "unit": "px", "default": 60 },
+    { "type": "range", "id": "gap_script", "label": "Script -> Title gap (desktop)", "min": -24, "max": 40, "step": 2, "unit": "px", "default": 0 },
+    { "type": "range", "id": "pb_mob", "label": "Bottom padding (mobile)", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 44 },
+    { "type": "range", "id": "gap_script_mob", "label": "Script -> Title gap (mobile)", "min": -20, "max": 24, "step": 2, "unit": "px", "default": 0 }
+  ],
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "Accordion row",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Heading", "default": "DESCRIPTION" },
+        { "type": "checkbox", "id": "use_product_description", "label": "Pull Shopify product description when available", "default": false },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>A captivating blend of warm woods, soft amber, and delicate musk. Crafted to evoke a sense of quiet elegance, this fragrance unfolds gradually, revealing layers of depth and warmth that linger beautifully on the skin.</p>" },
+        { "type": "checkbox", "id": "open_default", "label": "Open by default", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Product",
+      "blocks": [
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "DESCRIPTION",
+            "use_product_description": false,
+            "content": "<p>A captivating blend of warm woods, soft amber, and delicate musk. Crafted to evoke a sense of quiet elegance, this fragrance unfolds gradually, revealing layers of depth and warmth that linger beautifully on the skin.</p>",
+            "open_default": true
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "INGREDIENTS & CARE",
+            "use_product_description": false,
+            "content": "<p>Alcohol Denat., Parfum (Fragrance), Aqua (Water). Store in a cool, dry place away from direct sunlight.</p>",
+            "open_default": false
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "SHIPPING & DELIVERY",
+            "use_product_description": false,
+            "content": "<p>Complimentary UAE delivery on signature archive orders. Dispatched from Abu Dhabi within 1–2 business days.</p>",
+            "open_default": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

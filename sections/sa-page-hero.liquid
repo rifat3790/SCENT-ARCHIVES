@@ -71,12 +71,19 @@
     --ph-eye-lh: {{ e_lh }};
     --ph-eye-ls: {{ e_ls }}em;
     --ph-eye-rule: {{ s.eyebrow_rule_width }};
+    --ph-min-h: {{ s.min_height | default: 0 }};
   }
+  {%- if s.header_text_color != blank and s.header_text_color != 'rgba(0,0,0,0)' -%}
+    .sa-header--transparent:not(.is-scrolled):not(.is-menu-open) {
+      --sa-h-text: {{ s.header_text_color }};
+      --sa-h-current: {{ s.header_text_color }};
+    }
+  {%- endif -%}
 {%- endstyle -%}
 
 <sa-page-hero
   id="{{ uid }}"
-  class="sa-ph sa-ph--align-{{ s.align_desktop }} sa-ph--eye-{{ s.eyebrow_visibility }}{% unless s.full_bleed %} sa-ph--boxed{% endunless %}"
+  class="sa-ph sa-ph--align-{{ s.align_desktop }} sa-ph--eye-{{ s.eyebrow_visibility }}{% if s.min_height > 0 %} sa-ph--has-min-h{% endif %}{% unless s.full_bleed %} sa-ph--boxed{% endunless %}"
   data-sa-section
   data-sa-trail="{{ s.trail_color }}"
   data-intro="{{ s.enable_intro }}"
@@ -88,10 +95,15 @@
       <div class="sa-ph__media-par">
         <div class="sa-ph__media-scale">
           {%- assign render_img = img | default: img_m -%}
+          {%- assign img_focal = '' -%}
+          {%- if s.image_pos_y != null and s.image_pos_y != 50 -%}
+            {%- assign img_focal = '50% ' | append: s.image_pos_y | append: '%' -%}
+          {%- endif -%}
           {%- if render_img != blank -%}
             {% render 'sa-picture',
               image: render_img,
               image_mobile: img_m,
+              focal_override: img_focal,
               class: 'sa-ph__img',
               sizes: '100vw',
               loading: 'eager',
@@ -223,6 +235,12 @@
       "id": "text_color",
       "label": "Text color",
       "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "header_text_color",
+      "label": "Transparent header ink override (optional)",
+      "info": "Sets navbar links, bag & oval seal color while transparent over this hero (e.g. #342209 on bright imagery). Leave blank for theme default."
     },
     {
       "type": "color",
@@ -583,8 +601,8 @@
       "id": "padding_top_mobile",
       "label": "Top padding",
       "min": 69,
-      "max": 269,
-      "step": 2,
+      "max": 429,
+      "step": 4,
       "unit": "px",
       "default": 189
     },
@@ -659,6 +677,26 @@
       "id": "mouse_parallax",
       "label": "Text follows cursor (desktop)",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "Banner min height (desktop 22\"+ / 1920px)",
+      "min": 0,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_pos_y",
+      "label": "Desktop image vertical focus",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 50
     }
   ],
   "presets": [

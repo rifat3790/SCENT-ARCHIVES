@@ -175,7 +175,7 @@ if (!customElements.get('sa-page-hero')) {
           scrub: true,
         },
       });
-      if (e.mediaPar) tl.to(e.mediaPar, { yPercent: 18, ease: 'none', duration: 1 }, 0);
+      if (e.mediaPar) tl.to(e.mediaPar, { scale: 1.16, yPercent: 8, ease: 'none', duration: 1 }, 0);
       if (e.content) tl.to(e.content, { yPercent: -16, opacity: 0.2, ease: 'none', duration: 0.9 }, 0);
     }
 

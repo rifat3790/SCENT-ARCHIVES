@@ -1,0 +1,171 @@
+/* ==========================================================================
+   SA · Philosophy ("Our Philosophy · Every Fragrance Holds a Story")
+   Desktop (>= 1024px) scales from Figma 1920px (--u), bottom-aligned columns.
+   Mobile & Tablet (<= 1023px) scales from Figma 390px (--mu).
+   ========================================================================== */
+
+.sa-phil {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--phl-bg, #30172C);
+  color: var(--phl-text, #E5E3D7);
+  font-family: var(--sa-font-sans, 'Arimo', sans-serif);
+  isolation: isolate;
+}
+
+.sa-phil__inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--sa-max, 1920px);
+  margin-inline: auto;
+  padding: calc(var(--phl-pt, 182) * var(--u))
+           calc(var(--phl-pr, 308) * var(--u))
+           calc(var(--phl-pb, 158) * var(--u))
+           calc(var(--phl-pl, 309) * var(--u));
+  box-sizing: border-box;
+}
+
+.sa-phil__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: calc(64 * var(--u));
+  width: 100%;
+}
+
+/* ─── Left Column: Script + Heading ─── */
+.sa-phil__head {
+  flex: 0 1 auto;
+  width: calc(var(--phl-lw, 640) * var(--u));
+  max-width: 100%;
+  min-width: 0;
+}
+
+.sa-phil__script {
+  margin: 0;
+  padding: 0;
+  font-family: var(--sa-font-script, 'Bickham Script Pro', cursive);
+  font-weight: 400;
+  font-style: normal;
+  font-size: calc(var(--phl-script, 80) * var(--u));
+  line-height: 0.9; /* 72px at 80px */
+  color: inherit;
+  white-space: nowrap;
+}
+
+.sa-phil__heading {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  font-family: var(--sa-font-sans, 'Arimo', sans-serif);
+  font-weight: 400;
+  font-style: normal;
+  font-size: calc(var(--phl-h, 60) * var(--u));
+  line-height: var(--phl-h-lh, 1.1); /* 66px at 60px */
+  letter-spacing: 0.03em; /* 1.8px at 60px */
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.sa-phil__heading > div {
+  padding-block: 0.06em;
+  margin-block: -0.06em;
+}
+
+/* ─── Right Column: Bottom-Aligned Philosophy Copy ─── */
+.sa-phil__copy {
+  flex: 0 1 auto;
+  width: calc(var(--phl-rw, 520) * var(--u));
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sa-phil__p {
+  margin: 0;
+  font-family: var(--sa-font-sans, 'Arimo', sans-serif);
+  font-weight: 400;
+  font-style: normal;
+  font-size: max(12px, calc(var(--phl-body, 16) * var(--u)));
+  line-height: 1.625; /* 26px at 16px */
+  letter-spacing: 0.03125em; /* 0.5px at 16px */
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.sa-phil__p + .sa-phil__p {
+  margin-top: calc(var(--phl-g-paras, 24) * var(--u));
+}
+
+.sa-phil__p > div {
+  padding-block: 0.05em;
+  margin-block: -0.05em;
+}
+
+/* ==========================================================================
+   Mobile & Tablet (<= 1023px — Figma 390px frame via --mu)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .sa-phil {
+    container-type: inline-size;
+    --mu: min(1.2px, calc(100vw / 390));
+    --mu: min(1.2px, calc(100cqw / 390));
+  }
+
+  .sa-phil__inner {
+    max-width: 100%;
+    padding: calc(var(--phl-pt-m, 60) * var(--mu))
+             calc(var(--phl-px-m, 24) * var(--mu))
+             calc(var(--phl-pb-m, 60) * var(--mu));
+  }
+
+  .sa-phil__row {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: calc(var(--phl-g-body-m, 28) * var(--mu));
+  }
+
+  .sa-phil__head {
+    width: 100%;
+  }
+
+  .sa-phil__script {
+    font-size: calc(var(--phl-script-m, 40) * var(--mu));
+    line-height: 0.9; /* 36px at 40px */
+  }
+
+  .sa-phil__heading {
+    margin-top: 0;
+    font-size: calc(var(--phl-h-m, 32) * var(--mu));
+    line-height: 1; /* 32px at 32px */
+    letter-spacing: 0;
+  }
+
+  .sa-phil__copy {
+    width: 100%;
+  }
+
+  .sa-phil__p {
+    font-size: calc(12 * var(--mu));
+    line-height: 1.75; /* 21px at 12px */
+    letter-spacing: 0.03333em; /* 0.4px at 12px */
+  }
+
+  .sa-phil__p + .sa-phil__p {
+    margin-top: calc(var(--phl-g-paras-m, 12) * var(--mu));
+  }
+}
+
+/* Tablet centering (600px .. 1023px) */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .sa-phil__inner {
+    max-width: 640px;
+    padding: 56px 24px;
+  }
+}

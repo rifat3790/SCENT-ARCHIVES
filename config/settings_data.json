@@ -10,7 +10,7 @@
 {
   "current": {
     "sa_script_font_url": "https://cdn.shopify.com/s/files/1/0847/9106/6878/files/bickhamscriptpro-regular.otf?v=1796547876",
-    "favicon": "",
+    "favicon": "shopify://shop_images/Bordeaux_3_1.png",
     "container_width": 1170,
     "container_fluid_offset": 100,
     "type_base_font": "inter_n4",
@@ -67,7 +67,7 @@
           "subtext": "#666666",
           "heading_text": "#2b3b5d",
           "button": "#342209",
-          "button_label": "#E3E1D5",
+          "button_label": "#e3e1d5",
           "outline_button_label": "#342209",
           "button_hover": "#222222",
           "button_text_hover": "#ffffff",

@@ -86,23 +86,28 @@ snippets/sa-transition.liquid    page-transition curtain (+ inline CSS/JS)
 snippets/sa-logo-seal.liquid     small oval seal logo (header, transition)
 snippets/sa-seal-lg.liquid       large 200×100 seal (archive section, footer); rings draw in
 snippets/sa-gazelle.liquid       gazelle illustration + 48 footprints (archive section)
-snippets/sa-picture.liquid       desktop/mobile <picture> with focal point
+snippets/sa-picture.liquid       desktop/mobile <picture> with focal point + focal_override
 snippets/sa-header-nav-item.liquid  header menu item (+ dropdown)
 snippets/cookie-banner.liquid    branded cookie card (Minimog consent logic kept)
 snippets/cart-drawer.liquid      Minimog cart drawer + sa-cart.css + branded empty state
 snippets/sa-readme.liquid        this documentation (comment only, renders nothing)
 
-assets/sa-base.css       tokens, container, Lenis CSS, cursor, trail canvas, shared link/texture classes
-assets/sa-motion.js      motion engine (window.SA): Lenis, data-attribute animations, cursor, footsteps trail, magnetic, SA.fit
-assets/sa-header.css/js  header (+ transparent hero-page support, live cart count)
-assets/sa-hero.css/js    hero + WebGL mist shader
-assets/sa-page-hero.css/js    editorial page hero (curtain reveal, script sweep, left-ruled mobile eyebrow)
-assets/sa-story-split.css
-assets/sa-product-feature.css
+assets/sa-base.css             tokens, container, Lenis CSS, cursor, trail canvas, shared link/texture classes
+assets/sa-motion.js            motion engine (window.SA): Lenis, data-attribute animations, cursor, footsteps trail, magnetic, SA.fit
+assets/sa-header.css/js        header (+ transparent hero-page support, product brown+noise bar, live cart count)
+assets/sa-hero.css/js          hero + WebGL mist shader
+assets/sa-page-hero.css/js     editorial page hero (curtain reveal, script sweep, focal framing, min-height scaling, header ink override)
+assets/sa-story-split.css      homepage story split section styles
+assets/sa-story-editorial.css  Our Story editorial split (clean beige desktop / paper-textured mobile + placeholder card)
+assets/sa-philosophy.css       Our Philosophy bottom-aligned plum + grain statement section styles
+assets/sa-contact-hero.css     Contact hero plum + fractal noise + blurred right-aligned pearl shell decor
+assets/sa-contact-form.css/js  Private Enquiries contact card + Shopify contact form progressive validation
+assets/sa-product-feature.css  homepage product feature section styles
+assets/sa-product.css/js       PDP gallery carousel, sticky split, variant/qty sync, Minimog AJAX Add-to-Bag, accordions
 assets/sa-shop-entries.css/js  shop product entries + Minimog AJAX Add-to-Bag / drawer integration
 assets/sa-marquee.css/js       infinite seal + text marquee ribbon + hover/scroll WAAPI speed boost
-assets/sa-archive-begins.css/js  archive begins + curved gazelle walk-in rig, timer & hoofprint canvas
-assets/sa-footer.css/js  footer + wordmark placement
+assets/sa-archive-begins.css/js  archive begins + two-bone articulated gazelle walk-in rig, timer & Path2D hoofprint trail
+assets/sa-footer.css/js        footer + wordmark placement
 assets/sa-cart.css       cart drawer + cart page skin
 assets/sa-cookie.css     cookie card
 assets/sa-paper.webp     paper texture (700px tile, black+alpha → multiply look without blend modes)
@@ -116,9 +121,12 @@ assets/sa-footer-tex.webp / sa-footer-tex-m.webp   footer streak texture (deskto
 
 The homepage (`templates/index.json`) is **SA · Hero → SA · Story split → SA · Product feature → SA · Archive begins**.
 The Shop page (`templates/page.shop.json`) is **SA · Page hero → SA · Shop entries → SA · Marquee**.
+The Our Story page (`templates/page.our-story.json`) is **SA · Page hero → SA · Story editorial → SA · Philosophy**.
+The Contact page (`templates/page.contact.json`) is **SA · Contact hero → SA · Contact form**.
+The Product page (`templates/product.json`) is **SA · Product → SA · Marquee** (with stock Minimog `main-product` kept available below if toggled).
 The header group holds **SA · Header** and the footer group holds **SA · Footer**. The old Minimog header, footer, announcement and sticky bar are disabled (their files are kept).
-On `.template-page` templates containing `[data-sa-section]` (and `body.template-page.shop`), `sa-base.css` clears Minimog's default `padding-bottom` on `#MainContent` so sections sit flush against **SA · Footer**.
-`templates/collection.json` and `product.json` keep only Minimog's `main` section, waiting for a brand redesign.
+On `.template-page` and `.template-product` views containing `[data-sa-section]` (and `body.template-page.shop`), `sa-base.css` clears Minimog's default `padding-bottom` on `#MainContent` so sections sit flush against **SA · Footer**.
+`templates/collection.json` keeps only Minimog's `main` section, waiting for a brand redesign.
 
 Every text, image, link, color, size and spacing value below can be changed in the theme editor. The defaults are the Figma values.
 
@@ -128,7 +136,8 @@ Every text, image, link, color, size and spacing value below can be changed in t
 - Nav: Arimo 16px, letter-spacing 0.5px, gap 40px, uppercase.
 - Bag shows a live count `(01)` (Minimog `cart-update` event, updating directly from `ev.cart.item_count` when present or fetching `/cart.js`) and opens the cart drawer.
 - Behaviour:
-  - Transparent over the home hero and any template listed in *Hero page templates* (`transparent_templates`, default `page.shop`), then solid cocoa `#3B2A1E` once scrolled.
+  - Transparent over the home hero and any template listed in *Hero page templates* (`transparent_templates`, default `page.shop, page.our-story, page.about-us, page.contact`), then solid cocoa `#3B2A1E` once scrolled.
+  - On product templates (`template.name == 'product'`), applies `.sa-header--product` with dark brown `#342209` (`product_solid_bg`) and subtle fractal grain (`product_menu_noise`, default on), matching the product page palette.
   - Hides when you scroll down and comes back when you scroll up.
 - Full-screen plum mobile menu with staggered links and a script "Scent Archives".
 - The intro waits for the top hero (`sa-hero` or `sa-page-hero` firing `sa:hero-intro`).
@@ -147,10 +156,11 @@ Every text, image, link, color, size and spacing value below can be changed in t
 - Intro sequence: handwriting mask sweep on the script, masked line rise, corners draw, underline draw, scroll cue.
 
 ### SA · Page hero (`sections/sa-page-hero.liquid`)
-- Full-width dark editorial banner used at the top of `templates/page.shop.json` (and reusable on About / Contact) with separate desktop and mobile images.
-- Desktop (`1920` frame): centred **Bickham Script Pro** script ("The collection", 80px), uppercase Arimo title ("SHOP THE ARCHIVE", 72px / lh 65px / ls 2.2px), and uppercase body copy (18px / lh 27px / max-width 747px).
-- Mobile (`≤767px`, `390` frame): left-aligned script (44px / height 32px), title (34px / lh 34px), body copy (13px / lh 21px), plus a bottom-left vertical hairline bar and micro eyebrow ("Collection №1 · Abu Dhabi, UAE", 11px / ls 2px / 80% beige).
-- Motion (`sa-page-hero.js`): curtain backdrop reveal, script sweep, SplitText masked line rise, optional scroll/mouse depth parallax, and dispatches `sa:hero-intro` so **SA · Header** syncs its reveal.
+- Full-width editorial banner used at the top of `templates/page.shop.json` (centred dark theme) and `templates/page.our-story.json` (left-aligned `#342209` ink over warm sunlit photography) with separate desktop and mobile images.
+- Supports desktop alignment (`align_desktop`: `center` | `left`), `header_text_color` override for transparent navigation links/seal over light heroes, `min_height` responsive scaling (set to `710px` at 1500px+ / `clamp(480px, 58vw, 560px)` at 768–1023px on Our Story), `image_pos_y` focal point via `snippets/sa-picture.liquid`, and `eyebrow_visibility` (`mobile_only` | `always` | `never`).
+- Desktop (`1920` frame): **Bickham Script Pro** script ("The collection" / "About Us", 80px), uppercase Arimo title (`h1`, 72px / lh 65px / ls 2.2px), and uppercase body copy (18px / lh 27px).
+- Mobile (`≤767px`, `390` frame): script (44px / 40px), title (34px / lh 34px), body copy (13px / lh 21px), plus optional bottom-left vertical hairline bar and micro eyebrow ("Collection №1 · Abu Dhabi, UAE", 11px / ls 2px / 80% beige).
+- Motion (`sa-page-hero.js`): curtain backdrop reveal, script sweep, SplitText masked line rise, scale-safe scroll parallax (`scale: 1.16, yPercent: 8`) & optional mouse depth parallax, and dispatches `sa:hero-intro` so **SA · Header** syncs its reveal.
 
 ### SA · Shop entries (`sections/sa-shop-entries.liquid`)
 - Renders one or more editorial fragrance entry blocks on `#E5E3D7` beige paper (`sa-paper.webp`). Each entry block binds a Shopify `product` picker (auto-filling featured image, title, variant ID, price, and URL with manual override fields).
@@ -163,6 +173,29 @@ Every text, image, link, color, size and spacing value below can be changed in t
 - Full-width horizontal strip dividing page sections (`height: 112u` desktop `#E5E3D7` background, subtle `rgba(#342209, 0.25)` top & bottom hairlines).
 - Alternates repeatable uppercase text blocks ("Crafted in Abu Dhabi, UAE", Arimo 18px / ls 4.3px) with an inline `64×32` miniature oval Scent Archives emblem crest (`gap: 56u` desktop / `32px` mobile).
 - Motion (`sa-marquee.js`): clones units dynamically to exceed `1.15×` viewport width on ultrawide monitors, synchronises CSS `--sa-mq-dur` from measured widths + separate desktop/mobile speeds (`speed` / `speed_mobile`), supports `left` / `right` direction, smooth WAAPI hover slow-down (`pause_on_hover`), and optional scroll velocity boost (`scroll_boost`).
+
+### SA · Product (`sections/sa-product.liquid`)
+- Main Product Detail section (`<sa-product>`, used on `templates/product.json`) rendered on `#E5E3D7` beige paper with optional fractal SVG grain (`show_noise`, default on), `show_image_border` gallery frame toggle, and desktop two-column sticky split (`sticky_desktop`: right info column pins cleanly beside tall gallery or vice versa while scrolling).
+- **Gallery (`sa-product.js`):** carousel track with multi-image slides, dynamic progress bar segments + `01 / 03` counter, round glass/beige prev/next controls (hidden when single image unless `always_show_gallery_controls`), touch swipe, keyboard arrow support, and automatic slide jump when variant media changes.
+- **Product details & metafields:** pulls dynamic Shopify product title, price (`AED ...`), variants, availability, images, plus optional `product.metafields.custom.*` (`archive_label`, `meta`, `notes_summary`, `short_description`, `top_notes`, `heart_notes`, `base_notes`) with customizer overrides.
+- **Commerce & Accordions:** zero-padded `01` quantity stepper, dark `#342209` `ADD TO BAG` button posting to `/cart/add.js` (refreshing Minimog's header bag counter + `<m-cart-drawer>`), and expandable accordions (`DESCRIPTION`, `INGREDIENTS & CARE`, `SHIPPING & DELIVERY`, configurable single-open toggle).
+
+### SA · Story editorial (`sections/sa-story-editorial.liquid`)
+- Used on `templates/page.our-story.json` ("Our Story · Created in Abu Dhabi.").
+- Desktop (`1920` frame): clean `#E5E3D7` background (`show_paper_desktop` off by default), `200u` side padding, `240u` gap between the `640u` text column and `640u × 800u` image column (`image_position`: right or left, `show_image_border` toggle). Displays a dashed cream studio placeholder ("Photography · Brand detail / packaging — final shoot") until an image is assigned.
+- Mobile (`≤1023px`, `390` frame): switches on `sa-paper.webp` watercolor paper texture (`show_paper_mobile`, 55%), stacks copy above a `420px` full-width frame.
+
+### SA · Philosophy (`sections/sa-philosophy.liquid`)
+- Used on `templates/page.our-story.json` ("Our Philosophy · Every Fragrance Holds a Story").
+- Dark Plum `#30172C` background with `.sa-noise` grain, bottom-aligned 2-column layout (`left_width: 309u`, `right_width: 308u` editorial copy columns) with Bickham Script (`80u`), uppercase Arimo heading (`60u` desktop / `32px` mobile), and staggered SplitText line reveals.
+
+### SA · Contact hero (`sections/sa-contact-hero.liquid`)
+- Used at the top of `templates/page.contact.json` (`#30172C` plum + SVG fractal noise, `min_height: 559u`).
+- Centered Bickham Script "Get in touch" (`80u` desktop / `35px` mobile), uppercase `CONTACT US` (`72u` / `34px`), intro paragraph, and bottom-right blurred pearl shell artwork (`decor_image`, responsive desktop width `415u`, `decor_blur: 2px`, hidden below tablet/mobile breakpoint).
+
+### SA · Contact form (`sections/sa-contact-form.liquid`)
+- Full-bleed ocean/sand visual backdrop (`sa-picture` + subtle scroll parallax) framing a centered translucent `#342209` (92% opacity) `600u` Private Enquiries card bordered by `1px solid rgba(#AF9667, 0.50)`.
+- Clean bottom-ruled inputs (overriding Minimog global input box borders), optional mobile top gold hairline rule & dedicated mobile intro copy (`subtext_mobile`), Shopify `{% form 'contact' %}` integration with inline client-side email/message validation (`sa-contact-form.js`), status banners, and full-width `#E5E3D7` `Submit enquiry` button.
 
 ### SA · Story split (`sections/sa-story-split.liquid`)
 - Desktop: padding 147 top / 147 bottom / 160 sides, text column, 94 gap, **718px framed image** (2px `#AF9667` border + 10px padding).
@@ -194,8 +227,8 @@ Every text, image, link, color, size and spacing value below can be changed in t
   - **Footsteps walking loop** (`trail_loop`, default `true`): toggles the permanent trail shimmer wave while the section is visible.
 - Motion (`sa-archive-begins.js` + `snippets/sa-gazelle.liquid`):
   - seal rings draw, monogram wipes in, dots pop
-  - when `gazelle_walk` is on: the gazelle enters from bottom-left along a smooth arc-length spline clear of text/CTA, with articulated 4-leg diagonal gait + subtle 2-beat head motion (`<g class="sa-gz__rig">` using per-limb shoulder/hip SVG `clipPath`s over `#sa-gz-shape-{{ g_uid }}`), leaving dissolving cloven footprints on `<canvas class="sa-arc__walk-cv">`, progressively illuminating the 48 permanent `.sa-gz__print` paths as she enters the trail, then swapping cleanly to `.sa-gz__pose` with the settling hop
-  - when `gazelle_walk` is off: footsteps stagger along the trail and the gazelle arrives in place with a small hop
+  - when `gazelle_walk` is on: the gazelle enters from bottom-left along a smooth arc-length curve (meandering dune S-curve on wide desktop, calm proportional walk speed & unhurried stride cadence on mobile), driven by a two-bone articulated rig (`<g class="sa-gz__rig">` nesting upper hip/shoulder and `-lo` hock/knee segments with cylindrical joint `clipPath`s over `#sa-gz-shape-{{ g_uid }}`) with `C1` lifted hind-hock swing clearance (zero ground-drag limp). As she walks, `<canvas class="sa-arc__walk-cv">` stamps genuine artist-drawn woodcut cloven footprints via `Path2D` extracted from 8 pairs in `.sa-gz__trail`, matching the settled trail in shape, scale and ink density before seamlessly illuminating all 48 `.sa-gz__print` paths and settling into `.sa-gz__pose`.
+  - when `gazelle_walk` is off (`gazelle_walk: false`, currently toggled off on `templates/index.json`): footsteps stagger along the trail and the gazelle arrives in place with a small hop
   - hover/tap makes the gazelle hop; fine-pointer desktop adds subtle cursor follow.
 
 ### SA · Footer (`sections/sa-footer.liquid`)

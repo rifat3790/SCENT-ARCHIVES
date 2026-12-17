@@ -9,6 +9,84 @@
  */
 {
   "sections": {
+    "sa_contact_hero": {
+      "type": "sa-contact-hero",
+      "settings": {
+        "bg_color": "#30172c",
+        "text_color": "#e5e3d7",
+        "trail_color": "#af9667",
+        "show_noise": true,
+        "script_text": "Get in touch",
+        "heading": "Contact us",
+        "body": "For questions about an order, a fragrance or Scent Archives, send us a message and we will reply by email.",
+        "decor_image": "shopify://shop_images/image_133.png",
+        "decor_width": 415,
+        "decor_blur": 2,
+        "decor_opacity": 100,
+        "full_width": false,
+        "max_width": 1920,
+        "min_height": 559,
+        "padding_top": 196,
+        "padding_bottom": 130,
+        "padding_x": 60,
+        "gap_script": 0,
+        "gap_body": 32,
+        "script_size": 80,
+        "heading_size": 72,
+        "body_size": 18,
+        "body_width": 644,
+        "padding_top_mobile": 40,
+        "padding_bottom_mobile": 40,
+        "padding_x_mobile": 24,
+        "gap_body_mobile": 20,
+        "script_size_mobile": 35,
+        "heading_size_mobile": 34,
+        "body_size_mobile": 13,
+        "body_width_mobile": 320
+      }
+    },
+    "sa_contact_form": {
+      "type": "sa-contact-form",
+      "settings": {
+        "bg_image": "shopify://shop_images/Rectangle_30.png",
+        "bg_image_mobile": "shopify://shop_images/Formspree.png",
+        "overlay_opacity": 0,
+        "card_bg": "#342209",
+        "gold_color": "#af9667",
+        "text_color": "#e5e3d7",
+        "btn_bg": "#e5e3d7",
+        "btn_text": "#342209",
+        "show_rule_desktop": false,
+        "show_rule_mobile": true,
+        "title": "Private Enquiries",
+        "subtext": "For private orders and considered enquiries,\nplease reach out to us below.",
+        "subtext_mobile": "For private orders and considered enquiries, please leave us a note below. Our team will be in touch personally.",
+        "show_name_field": false,
+        "name_label": "Name",
+        "name_placeholder": "Your full name",
+        "email_label": "Email address",
+        "email_placeholder": "Your email address",
+        "message_label": "Message",
+        "message_placeholder": "Tell us about your enquiry...",
+        "submit_label": "Submit enquiry",
+        "validation_error": "Please enter a valid email address and tell us about your enquiry.",
+        "success_message": "Thank you. Your enquiry has been received and our atelier will reply shortly.",
+        "full_width": false,
+        "max_width": 1920,
+        "padding_top": 150,
+        "padding_bottom": 151,
+        "card_width": 600,
+        "card_pad_y": 72,
+        "card_pad_x": 64,
+        "title_size": 28,
+        "subtext_size": 14,
+        "padding_top_mobile": 60,
+        "padding_bottom_mobile": 60,
+        "padding_x_mobile": 20,
+        "card_pad_y_mobile": 48,
+        "card_pad_x_mobile": 28
+      }
+    },
     "main": {
       "type": "page-contact",
       "disabled": true,
@@ -66,6 +144,8 @@
     }
   },
   "order": [
+    "sa_contact_hero",
+    "sa_contact_form",
     "main",
     "contact-form"
   ]

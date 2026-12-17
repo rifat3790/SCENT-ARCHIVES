@@ -14,7 +14,7 @@
   endif
   assign hero_templates = s.transparent_templates
   if hero_templates == nil
-    assign hero_templates = 'page.shop'
+    assign hero_templates = 'page.shop, page.our-story, page.about-us, page.contact'
   endif
 
   assign transparent = false
@@ -45,6 +45,14 @@
     assign count_text = '0' | append: count
   endif
 
+  assign is_product_page = false
+  if template.name == 'product'
+    assign is_product_page = true
+  endif
+  assign use_product_noise = true
+  if s.product_menu_noise == false
+    assign use_product_noise = false
+  endif
 -%}
 
 {%- style -%}
@@ -52,8 +60,8 @@
     --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
     --sa-h-text: {{ s.text_color }};
     --sa-h-text-solid: {{ s.solid_text_color }};
-    --sa-h-bg: {{ s.solid_bg }};
-    --sa-h-dropdown-bg: {{ s.dropdown_bg }};
+    --sa-h-bg: {% if is_product_page %}{{ s.product_solid_bg | default: '#342209' }}{% else %}{{ s.solid_bg }}{% endif %};
+    --sa-h-dropdown-bg: {% if is_product_page %}{{ s.product_solid_bg | default: '#342209' }}{% else %}{{ s.dropdown_bg }}{% endif %};
     --sa-h-pad-x: {{ s.padding_x }}px;
     --sa-h-pad-y: {{ s.padding_y }}px;
     --sa-h-gap: {{ s.nav_gap }}px;
@@ -86,7 +94,7 @@
 
 <sa-header
   id="sa-header-{{ section.id }}"
-  class="sa-header{% if transparent %} sa-header--transparent{% else %} sa-header--solid{% endif %}{% if s.uppercase %} sa-header--upper{% endif %}{% if s.backdrop_blur %} sa-header--blur{% endif %}{% if s.scrolled_border %} sa-header--border{% endif %}"
+  class="sa-header{% if transparent %} sa-header--transparent{% else %} sa-header--solid{% endif %}{% if is_product_page %} sa-header--product{% if use_product_noise %} sa-header--product-noise{% endif %}{% endif %}{% if s.uppercase %} sa-header--upper{% endif %}{% if s.backdrop_blur %} sa-header--blur{% endif %}{% if s.scrolled_border %} sa-header--border{% endif %}"
   data-sticky="{{ s.sticky }}"
   data-pad="{{ s.pad_count }}"
   data-breakpoint="{{ bp }}"
@@ -325,8 +333,8 @@
       "type": "text",
       "id": "transparent_templates",
       "label": "Hero page templates (when set to Homepage & hero pages)",
-      "default": "page.shop",
-      "info": "Comma-separated templates or suffixes with a top hero (e.g. page.shop, page.about-us, page.contact)."
+      "default": "page.shop, page.our-story, page.about-us, page.contact",
+      "info": "Comma-separated templates or suffixes with a top hero (e.g. page.shop, page.our-story, page.about-us, page.contact)."
     },
     {
       "type": "select",
@@ -375,6 +383,18 @@
       "id": "dropdown_bg",
       "label": "Dropdown background",
       "default": "#3B2A1E"
+    },
+    {
+      "type": "color",
+      "id": "product_solid_bg",
+      "label": "Product page background",
+      "default": "#342209"
+    },
+    {
+      "type": "checkbox",
+      "id": "product_menu_noise",
+      "label": "Product page grain texture",
+      "default": true
     },
     {
       "type": "checkbox",

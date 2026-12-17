@@ -21,6 +21,7 @@
         "max_width": 1920,
         "sticky": "scroll_up",
         "transparent_mode": "home",
+        "transparent_templates": "page.shop, page.our-story, page.about-us, page.contact",
         "mobile_breakpoint": "768",
         "text_color": "#e5e3d7",
         "solid_bg": "#3b2a1e",

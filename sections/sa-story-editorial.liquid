@@ -1,0 +1,496 @@
+{%- comment -%}
+  Scent Archives — Story Editorial ("Our Story · Created in Abu Dhabi.")
+  Desktop: clean #E5E3D7 beige, 640 | 240 | 640 grid with 200px side margins, 640x800 frame.
+  Mobile: Home page watercolor paper background (sa-paper.webp), 60/24 padding, 420px image/placeholder.
+{%- endcomment -%}
+{{ 'sa-story-editorial.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-story-ed-' | append: section.id
+  assign has_img = false
+  if s.image != blank or s.image_mobile != blank
+    assign has_img = true
+  endif
+  assign primary_img = s.image | default: s.image_mobile
+
+  assign ph_border = s.accent_color | color_modify: 'alpha', 0.70
+  assign ph_bg = s.accent_color | color_modify: 'alpha', 0.18
+  assign ph_kicker_color = s.text_color | color_modify: 'alpha', 0.70
+  assign ph_cap_color = s.text_color | color_modify: 'alpha', 0.50
+-%}
+
+<section
+  id="{{ uid }}"
+  class="sa-story-ed sa-section sa-story-ed--img-{{ s.image_position }}{% if has_img %} sa-story-ed--has-img{% endif %}{% if s.show_image_border %} sa-story-ed--img-border{% endif %}"
+  data-sa-section
+  data-sa-trail="{{ s.text_color }}"
+  style="
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --sed-bg: {{ s.bg_color }};
+    --sed-text: {{ s.text_color }};
+    --sed-ph-border: {{ ph_border }};
+    --sed-ph-bg: {{ ph_bg }};
+    --sed-ph-kicker: {{ ph_kicker_color }};
+    --sed-ph-cap: {{ ph_cap_color }};
+    --paper-o: {{ s.paper_opacity | divided_by: 100.0 }};
+    --sed-pt: {{ s.padding_top }};
+    --sed-pb: {{ s.padding_bottom }};
+    --sed-px: {{ s.padding_x }};
+    --sed-gap: {{ s.column_gap }};
+    --sed-img-w: {{ s.image_width }};
+    --sed-lead-w: {{ s.lead_width }};
+    --sed-body-w: {{ s.body_width }};
+    --sed-script: {{ s.script_size }};
+    --sed-h: {{ s.heading_size }};
+    --sed-lead: {{ s.lead_size }};
+    --sed-body: {{ s.body_size }};
+    --sed-g-lead: {{ s.gap_lead }};
+    --sed-g-body: {{ s.gap_body }};
+    --sed-script-m: {{ s.script_size_mobile }};
+    --sed-h-m: {{ s.heading_size_mobile }};
+    --sed-pt-m: {{ s.padding_top_mobile }};
+    --sed-pb-m: {{ s.padding_bottom_mobile }};
+    --sed-px-m: {{ s.padding_x_mobile }};
+  "
+>
+  {%- if s.show_paper_desktop -%}
+    <div class="sa-paper sa-story-ed__paper-desk" aria-hidden="true"></div>
+  {%- endif -%}
+  {%- if s.show_paper_mobile -%}
+    <div class="sa-paper sa-story-ed__paper-mob" aria-hidden="true"></div>
+  {%- endif -%}
+
+  <div class="sa-story-ed__inner">
+    <div class="sa-story-ed__grid">
+      <div class="sa-story-ed__text-col">
+        {%- if s.script_text != blank -%}
+          <p class="sa-story-ed__script">
+            <span data-sa-script data-delay="0.06">{{ s.script_text | escape }}</span>
+          </p>
+        {%- endif -%}
+
+        {%- if s.heading != blank -%}
+          <h2
+            class="sa-story-ed__heading"
+            {% if s.heading_keep_lines %}data-sa-fit{% endif %}
+            data-sa-lines
+            data-delay="0.2"
+            data-stagger="0.12"
+          >{{ s.heading | escape | newline_to_br }}</h2>
+        {%- endif -%}
+
+        {%- if s.lead_text != blank -%}
+          <p
+            class="sa-story-ed__lead"
+            data-sa-lines
+            data-delay="0.34"
+            data-stagger="0.08"
+          >{{ s.lead_text | escape | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if s.body_primary != blank or s.body_secondary != blank -%}
+          <div class="sa-story-ed__paras">
+            {%- if s.body_primary != blank -%}
+              <p
+                class="sa-story-ed__p"
+                data-sa-lines
+                data-delay="0.46"
+                data-stagger="0.06"
+              >{{ s.body_primary | escape | newline_to_br }}</p>
+            {%- endif -%}
+            {%- if s.body_secondary != blank -%}
+              <p
+                class="sa-story-ed__p"
+                data-sa-lines
+                data-delay="0.56"
+                data-stagger="0.06"
+              >{{ s.body_secondary | escape | newline_to_br }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="sa-story-ed__media">
+        {%- if has_img -%}
+          <div class="sa-story-ed__frame" data-sa-reveal data-delay="0.1">
+            <div class="sa-story-ed__img-par" data-sa-parallax="0.05">
+              <div class="sa-story-ed__img-scale" data-sa-reveal-inner>
+                {% render 'sa-picture',
+                  image: primary_img,
+                  image_mobile: s.image_mobile,
+                  class: 'sa-story-ed__img',
+                  sizes: '(min-width: 1024px) 36vw, 100vw',
+                  widths: '400, 640, 900, 1280, 1600'
+                %}
+              </div>
+            </div>
+          </div>
+        {%- else -%}
+          <div
+            class="sa-story-ed__frame sa-story-ed__frame--placeholder"
+            data-sa-reveal
+            data-delay="0.1"
+          >
+            <div class="sa-story-ed__ph-inner" data-sa-stagger data-delay="0.32" data-stagger="0.1">
+              {%- if s.placeholder_kicker != blank -%}
+                <p class="sa-story-ed__ph-kicker" data-sa-item>{{ s.placeholder_kicker | escape }}</p>
+              {%- endif -%}
+              {%- if s.placeholder_caption != blank -%}
+                <p class="sa-story-ed__ph-caption" data-sa-item style="margin-top:0">{{ s.placeholder_caption | escape }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "SA · Story editorial",
+  "class": "sa-section-story-editorial",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background & Paper Texture"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background color",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#342209"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Placeholder accent color",
+      "default": "#AF9667"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paper_desktop",
+      "label": "Show paper texture on desktop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_paper_mobile",
+      "label": "Show Home watercolor paper texture on mobile",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "paper_opacity",
+      "label": "Paper texture strength",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "header",
+      "content": "Editorial Copy"
+    },
+    {
+      "type": "text",
+      "id": "script_text",
+      "label": "Script eyebrow",
+      "default": "Our Story"
+    },
+    {
+      "type": "textarea",
+      "id": "heading",
+      "label": "Heading (one line break per line)",
+      "default": "Created in\nAbu Dhabi."
+    },
+    {
+      "type": "checkbox",
+      "id": "heading_keep_lines",
+      "label": "Keep heading line breaks",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "lead_text",
+      "label": "Lead statement",
+      "default": "Rooted in warm sand, coastal light and the quiet rituals of everyday life."
+    },
+    {
+      "type": "textarea",
+      "id": "body_primary",
+      "label": "First paragraph",
+      "default": "Every entry in the archive begins with a place, a memory or a moment worth keeping."
+    },
+    {
+      "type": "textarea",
+      "id": "body_secondary",
+      "label": "Second paragraph",
+      "default": "Scent Archives was created in Abu Dhabi, and its compositions carry something of the region natural textures, the play of sunlight and a deep sense of hospitality translated into fragrance with restraint and care."
+    },
+    {
+      "type": "header",
+      "content": "Photography & Placeholder"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Photography (desktop)",
+      "info": "Recommended 1280 × 1600px (640 × 800 proportion). Shows Figma dashed placeholder while empty."
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "Photography (mobile, optional)"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image side",
+      "default": "right",
+      "options": [
+        { "value": "right", "label": "Right" },
+        { "value": "left", "label": "Left" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image_border",
+      "label": "Show subtle gold border when image is set",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "placeholder_kicker",
+      "label": "Placeholder label",
+      "default": "Photography"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_caption",
+      "label": "Placeholder caption",
+      "default": "Brand detail / packaging — final shoot"
+    },
+    {
+      "type": "header",
+      "content": "Desktop Layout (at 1920px)"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width content",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max width",
+      "min": 960,
+      "max": 2560,
+      "step": 20,
+      "unit": "px",
+      "default": 1920
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top padding",
+      "min": 41,
+      "max": 241,
+      "step": 4,
+      "unit": "px",
+      "default": 133
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom padding",
+      "min": 40,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 132
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Side padding",
+      "min": 40,
+      "max": 320,
+      "step": 8,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column gap",
+      "min": 40,
+      "max": 320,
+      "step": 8,
+      "unit": "px",
+      "default": 240
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "label": "Image width",
+      "min": 400,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 640
+    },
+    {
+      "type": "range",
+      "id": "lead_width",
+      "label": "Lead width",
+      "min": 360,
+      "max": 860,
+      "step": 10,
+      "unit": "px",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "body_width",
+      "label": "Body width",
+      "min": 360,
+      "max": 860,
+      "step": 10,
+      "unit": "px",
+      "default": 640
+    },
+    {
+      "type": "range",
+      "id": "gap_lead",
+      "label": "Heading -> lead gap",
+      "min": 10,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "gap_body",
+      "label": "Lead -> body gap",
+      "min": 10,
+      "max": 90,
+      "step": 2,
+      "unit": "px",
+      "default": 50
+    },
+    {
+      "type": "header",
+      "content": "Type Scale & Mobile Spacing"
+    },
+    {
+      "type": "range",
+      "id": "script_size",
+      "label": "Script size (desktop, at 1920px)",
+      "min": 40,
+      "max": 140,
+      "step": 2,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop, at 1920px)",
+      "min": 32,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "lead_size",
+      "label": "Lead size (desktop, at 1920px)",
+      "min": 14,
+      "max": 34,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body size (desktop, at 1920px)",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "script_size_mobile",
+      "label": "Script size (mobile, at 390px)",
+      "min": 24,
+      "max": 72,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile, at 390px)",
+      "min": 22,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top padding (mobile, at 390px)",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom padding (mobile, at 390px)",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_x_mobile",
+      "label": "Side padding (mobile, at 390px)",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Story editorial"
+    }
+  ]
+}
+{% endschema %}

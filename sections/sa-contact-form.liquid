@@ -1,0 +1,495 @@
+{%- comment -%}
+  Scent Archives — Private Enquiries Contact Form
+  Desktop: full-bleed background photo + centered 600px translucent dark brown card.
+  Mobile: 60/20 wrapper padding, 48/28 card padding, top gold hairline + Shopify {% form 'contact' %}.
+{%- endcomment -%}
+{{ 'sa-contact-form.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'sa-contact-form.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign uid = 'sa-cf-' | append: section.id
+  assign form_id = 'SAContactForm-' | append: section.id
+  assign bg_img = s.bg_image | default: s.bg_image_mobile
+  assign has_mob_sub = false
+  if s.subtext_mobile != blank
+    assign has_mob_sub = true
+  endif
+  assign card_bg_col = s.card_bg | color_modify: 'alpha', 0.92
+  assign card_bdr_col = s.gold_color | color_modify: 'alpha', 0.50
+  assign sub_col = s.text_color | color_modify: 'alpha', 0.75
+  assign lbl_col = s.text_color | color_modify: 'alpha', 0.60
+  assign ph_col = s.text_color | color_modify: 'alpha', 0.50
+  assign ln_col = s.text_color | color_modify: 'alpha', 0.30
+-%}
+
+<sa-contact-form
+  id="{{ uid }}"
+  class="sa-cf sa-section{% if s.show_rule_desktop %} sa-cf--rule-desk{% endif %}{% if s.show_rule_mobile %} sa-cf--rule-mob{% endif %}"
+  data-sa-section
+  data-sa-trail="{{ s.gold_color }}"
+  data-validation-msg="{{ s.validation_error | escape }}"
+  style="
+    --sa-max: {% if s.full_width %}100%{% else %}{{ s.max_width }}px{% endif %};
+    --cf-text: {{ s.text_color }};
+    --cf-gold: {{ s.gold_color }};
+    --cf-card-bg: {{ card_bg_col }};
+    --cf-card-border: {{ card_bdr_col }};
+    --cf-sub-color: {{ sub_col }};
+    --cf-label-color: {{ lbl_col }};
+    --cf-placeholder: {{ ph_col }};
+    --cf-border-line: {{ ln_col }};
+    --cf-btn-bg: {{ s.btn_bg }};
+    --cf-btn-fg: {{ s.btn_text }};
+    --cf-scrim: {{ s.card_bg }};
+    --cf-scrim-o: {{ s.overlay_opacity | divided_by: 100.0 }};
+    --cf-pt: {{ s.padding_top }};
+    --cf-pb: {{ s.padding_bottom }};
+    --cf-card-w: {{ s.card_width }};
+    --cf-card-py: {{ s.card_pad_y }};
+    --cf-card-px: {{ s.card_pad_x }};
+    --cf-title: {{ s.title_size }};
+    --cf-sub: {{ s.subtext_size }};
+    --cf-pt-m: {{ s.padding_top_mobile }};
+    --cf-pb-m: {{ s.padding_bottom_mobile }};
+    --cf-px-m: {{ s.padding_x_mobile }};
+    --cf-card-py-m: {{ s.card_pad_y_mobile }};
+    --cf-card-px-m: {{ s.card_pad_x_mobile }};
+  "
+>
+  <div class="sa-cf__bg" aria-hidden="true">
+    {%- if bg_img != blank -%}
+      <div class="sa-cf__bg-par" data-sa-parallax="0.08">
+        {% render 'sa-picture',
+          image: bg_img,
+          image_mobile: s.bg_image_mobile,
+          class: 'sa-cf__bg-img',
+          sizes: '100vw',
+          loading: 'eager',
+          widths: '750, 1200, 1600, 1920, 2560, 3200'
+        %}
+      </div>
+    {%- endif -%}
+    <div class="sa-cf__bg-scrim"></div>
+  </div>
+
+  <div class="sa-cf__wrap">
+    <div class="sa-cf__card" data-sa-fade data-y="28" data-delay="0.08">
+      <div class="sa-cf__head">
+        {%- if s.show_rule_desktop or s.show_rule_mobile -%}
+          <span class="sa-cf__rule" data-sa-line data-delay="0.16" aria-hidden="true"></span>
+        {%- endif -%}
+
+        {%- if s.title != blank -%}
+          <h2
+            class="sa-cf__title"
+            data-sa-lines
+            data-delay="0.18"
+            data-stagger="0.08"
+          >{{ s.title | escape | newline_to_br }}</h2>
+        {%- endif -%}
+
+        {%- if s.subtext != blank -%}
+          <p
+            class="sa-cf__sub{% if has_mob_sub %} sa-cf__sub--desk{% else %} sa-cf__sub--only{% endif %}"
+            data-sa-lines
+            data-delay="0.28"
+            data-stagger="0.06"
+          >{{ s.subtext | escape | newline_to_br }}</p>
+        {%- endif -%}
+
+        {%- if has_mob_sub -%}
+          <p
+            class="sa-cf__sub sa-cf__sub--mob"
+            data-sa-lines
+            data-delay="0.28"
+            data-stagger="0.06"
+          >{{ s.subtext_mobile | escape | newline_to_br }}</p>
+        {%- endif -%}
+      </div>
+
+      {%- form 'contact', id: form_id, class: 'sa-cf__form' -%}
+        {%- if form.posted_successfully? -%}
+          <div class="sa-cf__status" role="status" aria-live="polite" tabindex="-1" autofocus>
+            {{ s.success_message | escape }}
+          </div>
+        {%- endif -%}
+
+        {%- if form.errors -%}
+          <div class="sa-cf__status sa-cf__status--error" role="alert">
+            {{ form.errors | default_errors }}
+          </div>
+        {%- endif -%}
+
+        {%- if s.show_name_field -%}
+          <div class="sa-cf__field" data-sa-fade data-y="12" data-delay="0.32">
+            <label for="{{ uid }}-name" class="sa-cf__label">{{ s.name_label | escape }}</label>
+            <div class="sa-cf__input-wrap">
+              <input
+                id="{{ uid }}-name"
+                type="text"
+                name="contact[name]"
+                class="sa-cf__input"
+                value="{% if form.name %}{{ form.name }}{% elsif customer %}{{ customer.name }}{% endif %}"
+                placeholder="{{ s.name_placeholder | escape }}"
+                autocomplete="name"
+              >
+              <span class="sa-cf__focus-bar" aria-hidden="true"></span>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class="sa-cf__field" data-sa-fade data-y="12" data-delay="0.36">
+          <label for="{{ uid }}-email" class="sa-cf__label">{{ s.email_label | escape }}</label>
+          <div class="sa-cf__input-wrap">
+            <input
+              id="{{ uid }}-email"
+              type="email"
+              name="contact[email]"
+              class="sa-cf__input{% if form.errors contains 'email' %} is-invalid{% endif %}"
+              value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
+              placeholder="{{ s.email_placeholder | escape }}"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="off"
+              required
+              {% if form.errors contains 'email' %}aria-invalid="true"{% endif %}
+            >
+            <span class="sa-cf__focus-bar" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="sa-cf__field" data-sa-fade data-y="12" data-delay="0.42">
+          <label for="{{ uid }}-body" class="sa-cf__label">{{ s.message_label | escape }}</label>
+          <div class="sa-cf__input-wrap">
+            <textarea
+              id="{{ uid }}-body"
+              name="contact[body]"
+              class="sa-cf__input sa-cf__textarea"
+              placeholder="{{ s.message_placeholder | escape }}"
+              required
+            >{% if form.body %}{{ form.body }}{% endif %}</textarea>
+            <span class="sa-cf__focus-bar" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <p class="sa-cf__client-err" data-sa-cf-err role="alert"></p>
+
+        <div class="sa-cf__submit-wrap" data-sa-fade data-y="12" data-delay="0.48">
+          <button type="submit" class="sa-cf__submit" data-sa-cf-submit>
+            <span class="sa-cf__submit-label">{{ s.submit_label | escape }}</span>
+          </button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</sa-contact-form>
+
+{% schema %}
+{
+  "name": "SA · Contact form",
+  "class": "sa-section-contact-form",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Backdrop"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image",
+      "label": "Background photograph (desktop)"
+    },
+    {
+      "type": "image_picker",
+      "id": "bg_image_mobile",
+      "label": "Background photograph (mobile, optional)"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Backdrop scrim opacity",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Card Colors & Border"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card fill color (92% opacity)",
+      "default": "#342209"
+    },
+    {
+      "type": "color",
+      "id": "gold_color",
+      "label": "Card border & accent rule",
+      "default": "#AF9667"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Card text color",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg",
+      "label": "Submit button background",
+      "default": "#E5E3D7"
+    },
+    {
+      "type": "color",
+      "id": "btn_text",
+      "label": "Submit button text",
+      "default": "#342209"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rule_desktop",
+      "label": "Show top gold accent line on desktop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rule_mobile",
+      "label": "Show top gold accent line on mobile",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Enquiry Form Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Heading",
+      "default": "Private Enquiries"
+    },
+    {
+      "type": "textarea",
+      "id": "subtext",
+      "label": "Subtitle (desktop)",
+      "default": "For private orders and considered enquiries,\nplease reach out to us below."
+    },
+    {
+      "type": "textarea",
+      "id": "subtext_mobile",
+      "label": "Subtitle (mobile override)",
+      "default": "For private orders and considered enquiries, please leave us a note below. Our team will be in touch personally."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_name_field",
+      "label": "Include optional Name field",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "Name field label",
+      "default": "Name"
+    },
+    {
+      "type": "text",
+      "id": "name_placeholder",
+      "label": "Name field placeholder",
+      "default": "Your full name"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "Email field label",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email field placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "Message field label",
+      "default": "Message"
+    },
+    {
+      "type": "text",
+      "id": "message_placeholder",
+      "label": "Message field placeholder",
+      "default": "Tell us about your enquiry..."
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit button text",
+      "default": "Submit enquiry"
+    },
+    {
+      "type": "text",
+      "id": "validation_error",
+      "label": "Validation message",
+      "default": "Please enter a valid email address and tell us about your enquiry."
+    },
+    {
+      "type": "textarea",
+      "id": "success_message",
+      "label": "Success confirmation text",
+      "default": "Thank you. Your enquiry has been received and our atelier will reply shortly."
+    },
+    {
+      "type": "header",
+      "content": "Desktop & Mobile Sizing"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width wrapper",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Max width",
+      "min": 960,
+      "max": 2560,
+      "step": 20,
+      "unit": "px",
+      "default": 1920
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top margin (desktop, at 1920px)",
+      "min": 40,
+      "max": 260,
+      "step": 5,
+      "unit": "px",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom margin (desktop, at 1920px)",
+      "min": 41,
+      "max": 261,
+      "step": 5,
+      "unit": "px",
+      "default": 151
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Card width (desktop, at 1920px)",
+      "min": 440,
+      "max": 840,
+      "step": 20,
+      "unit": "px",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "card_pad_y",
+      "label": "Card top/bottom padding (desktop)",
+      "min": 32,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "card_pad_x",
+      "label": "Card side padding (desktop)",
+      "min": 24,
+      "max": 104,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Heading size (desktop)",
+      "min": 18,
+      "max": 42,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "subtext_size",
+      "label": "Subtitle size (desktop)",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Top margin (mobile, at 390px)",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Bottom margin (mobile, at 390px)",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_x_mobile",
+      "label": "Side margin (mobile, at 390px)",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_pad_y_mobile",
+      "label": "Card top/bottom padding (mobile)",
+      "min": 24,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "card_pad_x_mobile",
+      "label": "Card side padding (mobile)",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "SA · Contact form"
+    }
+  ]
+}
+{% endschema %}

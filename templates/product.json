@@ -9,6 +9,115 @@
  */
 {
   "sections": {
+    "sa_product": {
+      "type": "sa-product",
+      "blocks": {
+        "desc": {
+          "type": "accordion",
+          "settings": {
+            "title": "DESCRIPTION",
+            "use_product_description": false,
+            "content": "<p>A captivating blend of warm woods, soft amber, and delicate musk. Crafted to evoke a sense of quiet elegance, this fragrance unfolds gradually, revealing layers of depth and warmth that linger beautifully on the skin.</p>",
+            "open_default": true
+          }
+        },
+        "ingredients": {
+          "type": "accordion",
+          "settings": {
+            "title": "INGREDIENTS & CARE",
+            "use_product_description": false,
+            "content": "<p>Alcohol Denat., Parfum (Fragrance), Aqua (Water). Store in a cool, dry place away from direct sunlight.</p>",
+            "open_default": false
+          }
+        },
+        "shipping": {
+          "type": "accordion",
+          "settings": {
+            "title": "SHIPPING & DELIVERY",
+            "use_product_description": false,
+            "content": "<p>Complimentary UAE delivery on signature archive orders. Dispatched from Abu Dhabi within 1–2 business days.</p>",
+            "open_default": false
+          }
+        }
+      },
+      "block_order": [
+        "desc",
+        "ingredients",
+        "shipping"
+      ],
+      "settings": {
+        "fallback_product": "",
+        "enable_history_state": true,
+        "script_label": "Archive 01",
+        "title_override": "",
+        "meta_text": "Eau de Parfum   ·   50 ML / 1.7 FL. OZ.",
+        "notes_line": "Warm   ·   Creamy   ·   Woody",
+        "fallback_price": "AED 149",
+        "intro_text": "My Muse opens with fresh cardamom woven into a warm, creamy accord. Tobacco and amber bring a deeper warmth, melting into soft vanilla and powdery musk with a velvety finish.",
+        "top_label": "Top",
+        "top_value": "Cardamom, warm woods",
+        "heart_label": "Heart",
+        "heart_value": "Tobacco, amber",
+        "base_label": "Base",
+        "base_value": "Vanilla, powdery musk",
+        "show_image_border": true,
+        "always_show_gallery_controls": false,
+        "atc_label": "ADD TO BAG",
+        "soldout_label": "SOLD OUT",
+        "unavailable_label": "UNAVAILABLE",
+        "missing_product_msg": "Please select an available variant.",
+        "single_accordion": false,
+        "bg_color": "#e5e3d7",
+        "text_color": "#342209",
+        "gold_color": "#af9667",
+        "btn_text_color": "#e5e3d7",
+        "show_noise": true,
+        "show_paper": false,
+        "paper_opacity": 55,
+        "show_texture": false,
+        "sticky_desktop": true,
+        "full_width": false,
+        "max_width": 1920,
+        "pt": 66,
+        "pb": 140,
+        "px": 60,
+        "gap_script": 0,
+        "pb_mob": 44,
+        "gap_script_mob": 0
+      }
+    },
+    "sa_marquee": {
+      "type": "sa-marquee",
+      "blocks": {
+        "phrase_01": {
+          "type": "item",
+          "settings": {
+            "text": "Crafted in Abu Dhabi, UAE",
+            "url": ""
+          }
+        }
+      },
+      "block_order": [
+        "phrase_01"
+      ],
+      "settings": {
+        "fallback_text": "Crafted in Abu Dhabi, UAE",
+        "aria_label": "Crafted in Abu Dhabi, UAE",
+        "bg_color": "#e5e3d7",
+        "text_color": "#342209",
+        "show_borders": true,
+        "border_opacity": 25,
+        "direction": "left",
+        "speed": 55,
+        "speed_mobile": 40,
+        "pause_on_hover": true,
+        "scroll_boost": true,
+        "height_desktop": 112,
+        "gap_desktop": 56,
+        "gap_mobile": 32,
+        "pad_y_mobile": 21
+      }
+    },
     "main": {
       "type": "main-product",
       "blocks": {
@@ -84,6 +193,8 @@
     }
   },
   "order": [
+    "sa_product",
+    "sa_marquee",
     "main"
   ]
 }
